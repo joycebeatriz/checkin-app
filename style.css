@@ -111,7 +111,10 @@ progress::-moz-progress-bar { background: #34a853; }
 }
 .filtros input { flex: 1 1 280px; width: auto; margin: 0; }
 .filtros > button { flex: 0 1 auto; min-height: 52px; }
-.filtros [role=group] { display: flex; flex-basis: 100%; gap: 8px; }
+.filtros [role=group] { display: flex; flex: 1 1 480px; gap: 8px; }
+#carregando { margin-top: 40vh; font-size: 20px; text-align: center; }
+#sair { display: block; margin: 24px auto 0; }
+#baixar-csv { min-height: 44px; border: 1px solid var(--azul); background: #fff; color: var(--azul); }
 .filtros [role=group] button { padding: 8px 16px; background: #fff; color: #3c4043; }
 .filtros [role=group] [aria-pressed=true] { background: var(--texto); color: #fff; }
 
@@ -173,7 +176,12 @@ dialog button { width: 100%; margin-top: 8px; }
 }
 #aviso.erro { background: #b3261e; }
 
+/* No celular só a busca fica fixa, e a confirmação abre embaixo, perto do polegar. */
 @media (max-width: 600px) {
-  .filtros > button { flex: 1 1 100%; }
+  .filtros { display: contents; }
+  .filtros input { position: sticky; top: 8px; z-index: 1; width: 100%; margin: 12px 0 8px; box-shadow: var(--sombra); }
+  .filtros > button { width: 100%; margin-bottom: 8px; }
+  .filtros [role=group] { margin-bottom: 8px; }
+  #desfazer { margin-bottom: 16px; }
   .filtros [role=group] button { flex: 1 1 auto; padding: 8px 10px; }
 }

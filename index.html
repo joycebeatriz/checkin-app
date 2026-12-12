@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <div class="faixa" aria-hidden="true"></div>
@@ -22,6 +22,8 @@
         title="Digite os 6 números" autocomplete="current-password" required>
       <button class="principal">Entrar</button>
     </form>
+
+    <p id="carregando" hidden>Carregando a lista…</p>
 
     <section id="painel" hidden>
       <header>
@@ -45,6 +47,7 @@
           <button type="button" data-filtro="faltam" aria-pressed="false">Faltam</button>
           <button type="button" data-filtro="presentes" aria-pressed="false">Check-in feito</button>
         </div>
+        <button id="baixar-csv" type="button">Baixar CSV dos presentes</button>
       </div>
 
       <dialog id="sem-inscricao" aria-labelledby="titulo-cadastro">
@@ -59,13 +62,23 @@
         </form>
       </dialog>
 
+      <dialog id="desfazer" aria-labelledby="titulo-desfazer">
+        <h2 id="titulo-desfazer">Desfazer check-in?</h2>
+        <p id="nome-desfazer"></p>
+        <form method="dialog">
+          <button class="principal" value="sim">Desfazer check-in</button>
+          <button value="" autofocus>Cancelar</button>
+        </form>
+      </dialog>
+
       <ul id="lista"></ul>
       <p id="vazio" hidden>Ninguém encontrado com essa busca e esse filtro.</p>
+      <button id="sair" type="button" class="desfazer">Sair deste aparelho</button>
     </section>
 
     <p id="aviso" role="status" aria-live="polite"></p>
   </main>
-  <script src="config.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="config.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

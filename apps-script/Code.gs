@@ -1,8 +1,9 @@
 // Propriedades do script: FORM_ID (manual), SENHA e PLANILHA_ID (criadas por configurar).
 const LUGARES = 40;
-const SESSAO_SEGUNDOS = 21600;
+const SESSAO_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_ERROS = 20;
 const BLOQUEIO_SEGUNDOS = 600;
+const CACHE_SEGUNDOS = 21600;
 const CABECALHO = ['ID', 'Nome', 'E-mail', 'Tipo', 'Horário'];
 const ABA_INSCRITOS = 'Inscritos';
 const PERGUNTAS = {
@@ -26,14 +27,14 @@ function configurar() {
   }
   importarInscritos();
   console.log(`Senha da equipe: ${propriedades().getProperty('SENHA')}`);
-  console.log(`${lerInscritos().length} inscritos. Planilha: ${abrirAba().getParent().getUrl()}`);
+  console.log(`${lerInscritos().length} inscritos. Planilha: ${abrirPlanilha().getUrl()}`);
 }
 
 function doPost(e) {
   try {
     const pedido = JSON.parse(e.postData.contents);
     if (pedido.acao === 'entrar') return responder(entrar(pedido));
-    if (!pedido.sessao || !CacheService.getScriptCache().get(`sessao-${pedido.sessao}`)) {
+    if (!sessaoValida(pedido.sessao)) {
       return responder({ codigo: 'SESSAO', erro: 'Entre de novo com a senha da equipe.' });
     }
     return responder(executar(pedido));
@@ -46,27 +47,34 @@ function doPost(e) {
 // O bloqueio só vale para novas entradas: quem já entrou continua trabalhando.
 function entrar({ senha }) {
   const cache = CacheService.getScriptCache();
-  const trava = LockService.getScriptLock();
-  trava.waitLock(15000);
-  try {
-    const erros = Number(cache.get('erros') || 0);
-    if (erros >= MAX_ERROS) return { erro: 'Muitas tentativas. Espere 10 minutos.' };
-    if (senha !== propriedades().getProperty('SENHA')) {
-      cache.put('erros', String(erros + 1), BLOQUEIO_SEGUNDOS);
-      return { erro: 'Senha incorreta.' };
-    }
-  } finally {
+  const contarErros = () => Number(cache.get('erros') || 0);
+  if (contarErros() >= MAX_ERROS) return { erro: 'Muitas tentativas. Espere 10 minutos.' };
+  if (senha !== propriedades().getProperty('SENHA')) {
+    const trava = LockService.getScriptLock();
+    trava.waitLock(15000);
+    cache.put('erros', String(contarErros() + 1), BLOQUEIO_SEGUNDOS);
     trava.releaseLock();
+    return { erro: 'Senha incorreta.' };
   }
-  const sessao = Utilities.getUuid();
-  cache.put(`sessao-${sessao}`, '1', SESSAO_SEGUNDOS);
-  return { sessao, ...montarEstado() };
+  const expira = String(Date.now() + SESSAO_MS);
+  return { sessao: `${expira}.${assinar(expira)}`, ...montarEstado() };
+}
+
+function sessaoValida(sessao) {
+  const [expira, assinatura] = String(sessao).split('.');
+  return Number(expira) > Date.now() && assinatura === assinar(expira);
+}
+
+// A senha faz parte da chave: trocá-la encerra todas as sessões abertas.
+function assinar(expira) {
+  const chave = propriedades().getProperty('PLANILHA_ID') + propriedades().getProperty('SENHA');
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(expira, chave));
 }
 
 function executar(pedido) {
   if (pedido.acao === 'listar') return montarEstado();
 
-  const acao = { checkin: fazerCheckin, desfazer: desfazerCheckin, cadastrar: cadastrar }[pedido.acao];
+  const acao = { marcar, cadastrar }[pedido.acao];
   if (!acao) return { erro: 'Ação inválida.' };
 
   // Evita check-in duplicado quando dois celulares gravam juntos.
@@ -82,16 +90,17 @@ function executar(pedido) {
   }
 }
 
-function fazerCheckin({ id }) {
-  if (lerPresencas().some((p) => p.id === id)) return;
-  const pessoa = lerInscritos().find((p) => p.id === id);
-  if (!pessoa) return 'Pessoa não encontrada.';
-  gravar(pessoa, 'Inscrito');
-}
+// Recebe vários check-ins de uma vez: um pedido por toque formaria fila.
+function marcar({ mudancas }) {
+  const desejado = new Map(mudancas.map(({ id, presente }) => [id, presente]));
+  const presencas = lerPresencas();
 
-function desfazerCheckin({ id }) {
-  const indice = lerPresencas().findIndex((p) => p.id === id);
-  if (indice >= 0) abrirAba().deleteRow(indice + 2);
+  // De baixo para cima, para apagar uma linha sem deslocar as próximas.
+  for (let i = presencas.length - 1; i >= 0; i--) {
+    if (desejado.get(presencas[i].id) === false) abrirAba().deleteRow(i + 2);
+  }
+  const presentes = new Set(presencas.map((p) => p.id));
+  gravar(lerInscritos().filter((p) => desejado.get(p.id) && !presentes.has(p.id)), 'Inscrito');
 }
 
 function cadastrar(pedido) {
@@ -101,8 +110,8 @@ function cadastrar(pedido) {
 
   if (lerPresencas().some((p) => p.email === email)) return 'Este e-mail já fez check-in.';
   const inscrito = lerInscritos().find((p) => p.email === email);
-  if (inscrito) gravar(inscrito, 'Inscrito');
-  else gravar({ id: Utilities.getUuid(), nome, email }, 'Sem inscrição');
+  if (inscrito) gravar([inscrito], 'Inscrito');
+  else gravar([{ id: Utilities.getUuid(), nome, email }], 'Sem inscrição');
 }
 
 function montarEstado() {
@@ -112,11 +121,11 @@ function montarEstado() {
   const horarios = new Map(presencas.map((p) => [p.id, p.horario]));
   const ids = new Set(inscritos.map((p) => p.id));
 
-  // E-mail e WhatsApp nunca são enviados para a página.
+  // O WhatsApp nunca é enviado para a página.
   const pessoas = inscritos
-    .map(({ id, nome, detalhe }) => ({ id, nome, detalhe, horario: horarios.get(id) || '' }))
+    .map((p) => ({ ...p, horario: horarios.get(p.id) || '' }))
     .concat(presencas.filter((p) => !ids.has(p.id))
-      .map(({ id, nome, tipo, horario }) => ({ id, nome, detalhe: tipo, horario })))
+      .map(({ id, nome, email, tipo, horario }) => ({ id, nome, email, detalhe: tipo, horario })))
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   return { versao, lugares: LUGARES, pessoas };
 }
@@ -141,15 +150,22 @@ function importarInscritos() {
   });
   const linhas = [...porEmail.values()]
     .map(({ id, nome, email, detalhe }) => comoTexto([id, nome, email, detalhe]));
-  const planilha = abrirAba().getParent();
+  const planilha = abrirPlanilha();
   const aba = planilha.getSheetByName(ABA_INSCRITOS) || planilha.insertSheet(ABA_INSCRITOS, 1);
   aba.clearContents();
   aba.getRange(1, 1, linhas.length, 4).setValues(linhas);
+  CacheService.getScriptCache().remove('inscritos');
 }
 
 function lerInscritos() {
-  return abrirAba().getParent().getSheetByName(ABA_INSCRITOS).getDataRange().getDisplayValues()
+  const cache = CacheService.getScriptCache();
+  const salvo = cache.get('inscritos');
+  if (salvo) return JSON.parse(salvo);
+
+  const inscritos = abrirPlanilha().getSheetByName(ABA_INSCRITOS).getDataRange().getDisplayValues()
     .map(([id, nome, email, detalhe]) => ({ id, nome, email, detalhe }));
+  cache.put('inscritos', JSON.stringify(inscritos), CACHE_SEGUNDOS);
+  return inscritos;
 }
 
 function lerPresencas() {
@@ -157,9 +173,12 @@ function lerPresencas() {
     .map(([id, nome, email, tipo, horario]) => ({ id, nome, email, tipo, horario }));
 }
 
-function gravar({ id, nome, email }, tipo) {
+function gravar(pessoas, tipo) {
+  if (!pessoas.length) return;
   const horario = Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'HH:mm');
-  abrirAba().appendRow(comoTexto([id, nome, email, tipo, horario]));
+  const linhas = pessoas.map(({ id, nome, email }) => comoTexto([id, nome, email, tipo, horario]));
+  const aba = abrirAba();
+  aba.getRange(aba.getLastRow() + 1, 1, linhas.length, CABECALHO.length).setValues(linhas);
 }
 
 // O apóstrofo impede que respostas do formulário virem fórmulas.
@@ -167,8 +186,15 @@ function comoTexto(valores) {
   return valores.map((valor) => `'${valor}`);
 }
 
+// Abrir a planilha é lento: uma vez por execução basta.
+let planilhaAberta;
+function abrirPlanilha() {
+  planilhaAberta ||= SpreadsheetApp.openById(propriedades().getProperty('PLANILHA_ID'));
+  return planilhaAberta;
+}
+
 function abrirAba() {
-  return SpreadsheetApp.openById(propriedades().getProperty('PLANILHA_ID')).getSheets()[0];
+  return abrirPlanilha().getSheets()[0];
 }
 
 function normalizarEmail(email) {

@@ -2,10 +2,12 @@ const INTERVALO_ATUALIZACAO = 20000;
 const CHAVE_SESSAO = 'checkin-sessao';
 
 const $ = (id) => document.getElementById(id);
-let sessao = sessionStorage.getItem(CHAVE_SESSAO) || '';
+let sessao = localStorage.getItem(CHAVE_SESSAO) || '';
 let estado = { versao: 0, lugares: 0, pessoas: [] };
 let filtro = 'todos';
-const salvando = new Set();
+// Mudanças já mostradas na tela e ainda não salvas: id → horário ('' desfaz).
+const pendentes = new Map();
+let enviando = false;
 let temporizadorAviso;
 
 function avisar(texto, erro = false) {
@@ -25,6 +27,8 @@ async function chamar(acao, dados = {}) {
     const http = await fetch(API_URL, {
       method: 'POST',
       body: JSON.stringify({ acao, sessao, ...dados }),
+      keepalive: true, // Conclui o envio mesmo se a página for fechada.
+      signal: AbortSignal.timeout(20000),
     });
     resposta = await http.json();
   } catch {
@@ -36,17 +40,33 @@ async function chamar(acao, dados = {}) {
   }
   if (resposta.sessao) {
     sessao = resposta.sessao;
-    sessionStorage.setItem(CHAVE_SESSAO, sessao);
+    localStorage.setItem(CHAVE_SESSAO, sessao);
   }
   // Respostas podem chegar fora de ordem; vale a mais recente do servidor.
   if (resposta.versao >= estado.versao) estado = resposta;
   desenhar();
 }
 
+async function insistir(tarefa, tentativas = 3) {
+  try {
+    return await tarefa();
+  } catch (erro) {
+    if (tentativas === 1 || !sessao) throw erro;
+    await new Promise((resolver) => setTimeout(resolver, 2000));
+    return insistir(tarefa, tentativas - 1);
+  }
+}
+
+function listarPessoas() {
+  return estado.pessoas.map((p) =>
+    pendentes.has(p.id) ? { ...p, horario: pendentes.get(p.id), salvando: true } : p);
+}
+
 function sair() {
   sessao = '';
-  sessionStorage.removeItem(CHAVE_SESSAO);
+  localStorage.removeItem(CHAVE_SESSAO);
   $('sem-inscricao').close();
+  $('desfazer').close();
   $('painel').hidden = true;
   $('login').hidden = false;
 }
@@ -72,18 +92,20 @@ function criarItem(pessoa) {
   const nome = document.createElement('strong');
   nome.textContent = pessoa.nome;
   const detalhe = document.createElement('small');
-  detalhe.textContent = [pessoa.horario && `Presente às ${pessoa.horario}`, pessoa.detalhe]
+  detalhe.textContent = [
+    pessoa.salvando && 'Salvando…',
+    pessoa.horario && `Presente às ${pessoa.horario}`,
+    pessoa.detalhe,
+  ]
     .filter(Boolean).join(' · ');
-  texto.append(nome, detalhe);
+  const email = document.createElement('small');
+  email.textContent = pessoa.email;
+  texto.append(nome, email, detalhe);
 
   const botao = document.createElement('button');
   botao.className = pessoa.horario ? 'desfazer' : 'principal';
   botao.textContent = pessoa.horario ? 'Desfazer' : 'Check-in';
   botao.setAttribute('aria-label', `${botao.textContent}: ${pessoa.nome}`);
-  if (salvando.has(pessoa.id)) {
-    botao.disabled = true;
-    botao.textContent = 'Salvando…';
-  }
   botao.onclick = () => alternar(pessoa);
 
   item.append(selo, texto, botao);
@@ -91,16 +113,17 @@ function criarItem(pessoa) {
 }
 
 function desenhar() {
-  const presentes = estado.pessoas.filter((p) => p.horario).length;
+  const pessoas = listarPessoas();
+  const presentes = pessoas.filter((p) => p.horario).length;
   $('presentes').textContent = presentes;
-  $('faltam').textContent = estado.pessoas.length - presentes;
-  $('total').textContent = estado.pessoas.length;
-  $('progresso').value = presentes / (estado.pessoas.length || 1);
+  $('faltam').textContent = pessoas.length - presentes;
+  $('total').textContent = pessoas.length;
+  $('progresso').value = presentes / (pessoas.length || 1);
   $('lotado').textContent = `A sala chegou ao limite de ${estado.lugares} lugares.`;
   $('lotado').hidden = presentes < estado.lugares;
 
   const termos = normalizar($('busca').value).split(/\s+/);
-  const visiveis = estado.pessoas.filter((p) => {
+  const visiveis = pessoas.filter((p) => {
     if (filtro !== 'todos' && Boolean(p.horario) !== (filtro === 'presentes')) return false;
     const nome = normalizar(p.nome);
     return termos.every((termo) => nome.includes(termo));
@@ -109,22 +132,78 @@ function desenhar() {
   $('vazio').hidden = visiveis.length > 0;
 }
 
-async function alternar(pessoa) {
-  const desfazer = Boolean(pessoa.horario);
-  if (desfazer && !confirm(`Desfazer o check-in de ${pessoa.nome}?`)) return;
+// Ponto e vírgula e BOM: o Excel em português abre com colunas e acentos certos.
+function gerarCsv(pessoas) {
+  const celula = (valor) => {
+    const seguro = valor.replace(/^[=+\-@]/, "'$&"); // Não deixa o texto virar fórmula.
+    return `"${seguro.replaceAll('"', '""')}"`;
+  };
+  const linhas = pessoas.map((p) => [p.nome, p.email, p.horario]);
+  return '\uFEFF' + [['Nome', 'E-mail', 'Horário'], ...linhas]
+    .map((linha) => linha.map(celula).join(';')).join('\r\n');
+}
 
-  salvando.add(pessoa.id);
-  desenhar();
+async function baixarCsv() {
+  $('baixar-csv').disabled = true;
   try {
-    await chamar(desfazer ? 'desfazer' : 'checkin', { id: pessoa.id });
-    avisar(desfazer ? `Check-in de ${pessoa.nome} desfeito.` : `${pessoa.nome}: presença confirmada!`);
-    if (!desfazer) $('busca').value = '';
+    if (pendentes.size) throw new Error('Ainda há check-ins sendo salvos. Tente em instantes.');
+    await chamar('listar'); // Inclui os check-ins feitos nos outros aparelhos.
+    const presentes = estado.pessoas.filter((p) => p.horario);
+    if (!presentes.length) throw new Error('Ainda não há check-ins para baixar.');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([gerarCsv(presentes)], { type: 'text/csv' }));
+    link.download = 'presentes-agentes-de-ia.csv';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    avisar(`CSV baixado com ${presentes.length} presentes.`);
   } catch (erro) {
     avisar(erro.message, true);
   } finally {
-    salvando.delete(pessoa.id);
+    $('baixar-csv').disabled = false;
+  }
+}
+
+function confirmarDesfazer(pessoa) {
+  const janela = $('desfazer');
+  $('nome-desfazer').textContent = pessoa.nome;
+  janela.returnValue = '';
+  janela.showModal();
+  return new Promise((resolver) => {
+    janela.onclose = () => resolver(janela.returnValue === 'sim');
+  });
+}
+
+async function alternar(pessoa) {
+  const desfazer = Boolean(pessoa.horario);
+  if (desfazer && !(await confirmarDesfazer(pessoa))) return;
+
+  const agora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  pendentes.set(pessoa.id, desfazer ? '' : agora);
+  if (!desfazer) $('busca').value = '';
+  desenhar();
+  avisar(desfazer ? `Check-in de ${pessoa.nome} desfeito.` : `${pessoa.nome}: presença confirmada!`);
+  salvarPendentes();
+}
+
+// Um envio por vez: os toques feitos durante um envio seguem juntos no próximo.
+async function salvarPendentes() {
+  if (enviando) return;
+  enviando = true;
+  while (pendentes.size) {
+    const lote = new Map(pendentes);
+    const mudancas = [...lote].map(([id, horario]) => ({ id, presente: Boolean(horario) }));
+    try {
+      await insistir(() => chamar('marcar', { mudancas }));
+    } catch (erro) {
+      const nomes = estado.pessoas.filter((p) => lote.has(p.id)).map((p) => p.nome);
+      avisar(`NÃO foi salvo: ${nomes.join(', ')}. ${erro.message}`, true);
+    }
+    lote.forEach((horario, id) => {
+      if (pendentes.get(id) === horario) pendentes.delete(id);
+    });
     desenhar();
   }
+  enviando = false;
 }
 
 async function entrar(acao, dados) {
@@ -136,7 +215,9 @@ async function entrar(acao, dados) {
 async function enviar(evento, tarefa) {
   evento.preventDefault();
   const botao = evento.target.querySelector('button');
+  const rotulo = botao.textContent;
   botao.disabled = true;
+  botao.textContent = 'Aguarde…';
   try {
     await tarefa();
     evento.target.reset();
@@ -144,6 +225,7 @@ async function enviar(evento, tarefa) {
     avisar(erro.message, true);
   } finally {
     botao.disabled = false;
+    botao.textContent = rotulo;
   }
 }
 
@@ -162,6 +244,12 @@ $('cadastro').onsubmit = (evento) => enviar(evento, async () => {
 $('abrir-cadastro').onclick = () => $('sem-inscricao').showModal();
 $('cancelar-cadastro').onclick = () => $('sem-inscricao').close();
 
+$('baixar-csv').onclick = baixarCsv;
+$('sair').onclick = () => {
+  sair();
+  location.reload();
+};
+
 $('busca').oninput = desenhar;
 
 const botoesFiltro = document.querySelectorAll('[data-filtro]');
@@ -175,8 +263,17 @@ botoesFiltro.forEach((botao) => {
 
 // Mantém os celulares da equipe sincronizados.
 setInterval(() => {
-  if ($('painel').hidden || document.hidden) return;
+  if ($('painel').hidden || document.hidden || enviando) return;
   chamar('listar').catch((erro) => avisar(erro.message, true));
 }, INTERVALO_ATUALIZACAO);
 
-if (sessao) entrar('listar').catch((erro) => avisar(erro.message, true));
+if (sessao) {
+  $('login').hidden = true;
+  $('carregando').hidden = false;
+  insistir(() => entrar('listar'))
+    .catch((erro) => {
+      $('login').hidden = false;
+      avisar(erro.message, true);
+    })
+    .finally(() => { $('carregando').hidden = true; });
+}

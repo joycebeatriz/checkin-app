@@ -18,6 +18,18 @@ test('sem senha ou sessão válida não devolve nomes', () => {
   assert.equal(resposta.pessoas, undefined);
 });
 
+test('sessão adulterada, vencida ou de senha antiga não entra', () => {
+  const { pedir, props } = preparar();
+  const { sessao } = pedir({ acao: 'entrar', senha: '123456' });
+  const [expira, assinatura] = sessao.split('.');
+  assert.ok(Number(expira) > Date.now() + 6 * 24 * 60 * 60 * 1000);
+  assert.ok(pedir({ acao: 'listar', sessao }).pessoas);
+  assert.equal(pedir({ acao: 'listar', sessao: `${Number(expira) + 1}.${assinatura}` }).codigo, 'SESSAO');
+  assert.equal(pedir({ acao: 'listar', sessao: `1.${assinatura}` }).codigo, 'SESSAO');
+  props.SENHA = '654321';
+  assert.equal(pedir({ acao: 'listar', sessao }).codigo, 'SESSAO');
+});
+
 test('muitos erros bloqueiam novas entradas, não quem já entrou', () => {
   const { pedir, chamar } = preparar();
   for (let i = 0; i < 20; i++) pedir({ acao: 'entrar', senha: '000000' });
@@ -25,20 +37,30 @@ test('muitos erros bloqueiam novas entradas, não quem já entrou', () => {
   assert.equal(chamar('listar').pessoas.length, 3);
 });
 
-test('lista sem duplicados e sem e-mail', () => {
+test('lista sem duplicados e com e-mail para o certificado', () => {
   const { pessoas } = preparar().chamar('listar');
   assert.deepEqual(pessoas.map((p) => p.nome), ['Ana Fictícia', 'Ângela Teste', 'Bruno Modelo']);
-  assert.ok(!JSON.stringify(pessoas).includes('@'));
+  assert.equal(pessoas[0].email, 'ana@example.com');
 });
 
 test('check-in repetido grava uma vez e pode ser desfeito', () => {
   const { chamar, linhas } = preparar();
-  chamar('checkin', { id: 'r0' });
-  const { pessoas } = chamar('checkin', { id: 'r0' });
+  chamar('marcar', { mudancas: [{ id: 'r0', presente: true }] });
+  const { pessoas } = chamar('marcar', { mudancas: [{ id: 'r0', presente: true }] });
   assert.equal(linhas.length, 2);
   assert.equal(pessoas.find((p) => p.id === 'r0').horario, '09:00');
-  chamar('desfazer', { id: 'r0' });
+  chamar('marcar', { mudancas: [{ id: 'r0', presente: false }] });
   assert.equal(linhas.length, 1);
+});
+
+test('salva vários toques em um único pedido', () => {
+  const { chamar, linhas } = preparar();
+  chamar('marcar', { mudancas: ['r0', 'r1', 'r2'].map((id) => ({ id, presente: true })) });
+  assert.equal(linhas.length, 4);
+  const { pessoas } = chamar('marcar', { mudancas: [
+    { id: 'r0', presente: false }, { id: 'r1', presente: true }, { id: 'r2', presente: false },
+  ] });
+  assert.deepEqual(pessoas.filter((p) => p.horario).map((p) => p.id), ['r1']);
 });
 
 test('cadastro na hora entra na lista e reconhece quem já era inscrito', () => {
@@ -52,6 +74,6 @@ test('cadastro na hora entra na lista e reconhece quem já era inscrito', () => 
 test('recusa dados e ações inválidos', () => {
   const { chamar } = preparar();
   assert.ok(chamar('cadastrar', { nome: 'X', email: 'x' }).erro);
-  assert.ok(chamar('checkin', { id: 'nao-existe' }).erro);
+  assert.equal(chamar('marcar', { mudancas: [{ id: 'nao-existe', presente: true }] }).pessoas.length, 3);
   assert.ok(chamar('apagar-tudo').erro);
 });
