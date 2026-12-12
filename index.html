@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <div class="faixa" aria-hidden="true"></div>
@@ -41,21 +41,17 @@
 
       <div class="filtros">
         <input id="busca" type="search" autocomplete="off" placeholder="Buscar pelo nome" aria-label="Buscar pelo nome">
-        <div class="acoes">
-          <button id="abrir-cadastro" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 20v-1.5a4.5 4.5 0 0 0-4.5-4.5h-4A4.5 4.5 0 0 0 2 18.5V20M8.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM19 8v6M16 11h6"/></svg>
-            Pessoa sem inscrição
-          </button>
-          <button id="baixar-csv" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></svg>
-            Baixar CSV
-          </button>
-        </div>
-        <div role="group" aria-label="Filtrar lista">
-          <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
-          <button type="button" data-filtro="faltam" aria-pressed="false">Faltam</button>
-          <button type="button" data-filtro="presentes" aria-pressed="false">Check-in feito</button>
-        </div>
+        <button id="abrir-cadastro" type="button" class="icone" title="Pessoa sem inscrição" aria-label="Pessoa sem inscrição">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 20v-1.5a4.5 4.5 0 0 0-4.5-4.5h-4A4.5 4.5 0 0 0 2 18.5V20M8.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM19 8v6M16 11h6"/></svg>
+        </button>
+        <button id="baixar-csv" type="button" class="icone" title="Baixar CSV" aria-label="Baixar CSV dos presentes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></svg>
+        </button>
+      </div>
+      <div class="seletor" role="group" aria-label="Filtrar lista">
+        <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
+        <button type="button" data-filtro="faltam" aria-pressed="false">Faltam</button>
+        <button type="button" data-filtro="presentes" aria-pressed="false">Check-in feito</button>
       </div>
 
       <dialog id="sem-inscricao" aria-labelledby="titulo-cadastro">
@@ -86,7 +82,7 @@
 
     <p id="aviso" role="status" aria-live="polite"></p>
   </main>
-  <script src="config.js?v=7"></script>
-  <script src="app.js?v=7"></script>
+  <script src="config.js?v=8"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
