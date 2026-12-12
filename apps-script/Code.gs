@@ -4,6 +4,7 @@ const SESSAO_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_ERROS = 20;
 const BLOQUEIO_SEGUNDOS = 600;
 const CACHE_SEGUNDOS = 21600;
+const CACHE_PRESENCAS_SEGUNDOS = 300;
 const CABECALHO = ['ID', 'Nome', 'E-mail', 'Tipo', 'Horário'];
 const ABA_INSCRITOS = 'Inscritos';
 const PERGUNTAS = {
@@ -34,6 +35,7 @@ function doPost(e) {
   try {
     const pedido = JSON.parse(e.postData.contents);
     if (pedido.acao === 'entrar') return responder(entrar(pedido));
+    if (pedido.acao === 'aquecer') return responder(aquecer());
     if (!sessaoValida(pedido.sessao)) {
       return responder({ codigo: 'SESSAO', erro: 'Entre de novo com a senha da equipe.' });
     }
@@ -60,6 +62,17 @@ function entrar({ senha }) {
   return { sessao: `${expira}.${assinar(expira)}`, ...montarEstado() };
 }
 
+// Chamado ao abrir a página: deixa a lista pronta enquanto a senha é digitada.
+function aquecer() {
+  lerInscritos();
+  const trava = LockService.getScriptLock();
+  if (!CacheService.getScriptCache().get('presencas') && trava.tryLock(1000)) {
+    guardarPresencas();
+    trava.releaseLock();
+  }
+  return {};
+}
+
 function sessaoValida(sessao) {
   const [expira, assinatura] = String(sessao).split('.');
   return Number(expira) > Date.now() && assinatura === assinar(expira);
@@ -81,9 +94,11 @@ function executar(pedido) {
   const trava = LockService.getScriptLock();
   trava.waitLock(15000);
   try {
+    CacheService.getScriptCache().remove('presencas');
     const erro = acao(pedido);
     if (erro) return { erro };
     SpreadsheetApp.flush();
+    guardarPresencas();
     return montarEstado();
   } finally {
     trava.releaseLock();
@@ -117,7 +132,8 @@ function cadastrar(pedido) {
 function montarEstado() {
   const versao = Date.now();
   const inscritos = lerInscritos();
-  const presencas = lerPresencas();
+  const salvas = CacheService.getScriptCache().get('presencas');
+  const presencas = salvas ? JSON.parse(salvas) : lerPresencas();
   const horarios = new Map(presencas.map((p) => [p.id, p.horario]));
   const ids = new Set(inscritos.map((p) => p.id));
 
@@ -166,6 +182,12 @@ function lerInscritos() {
     .map(([id, nome, email, detalhe]) => ({ id, nome, email, detalhe }));
   cache.put('inscritos', JSON.stringify(inscritos), CACHE_SEGUNDOS);
   return inscritos;
+}
+
+// Só com a trava: senão uma leitura antiga poderia sobrescrever um check-in novo.
+function guardarPresencas() {
+  CacheService.getScriptCache()
+    .put('presencas', JSON.stringify(lerPresencas()), CACHE_PRESENCAS_SEGUNDOS);
 }
 
 function lerPresencas() {

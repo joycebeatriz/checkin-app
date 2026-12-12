@@ -63,6 +63,15 @@ test('salva vários toques em um único pedido', () => {
   assert.deepEqual(pessoas.filter((p) => p.horario).map((p) => p.id), ['r1']);
 });
 
+test('aquecer não devolve dados e a lista segue atual depois de gravar', () => {
+  const { pedir, chamar } = preparar();
+  assert.deepEqual(pedir({ acao: 'aquecer' }), {});
+  chamar('marcar', { mudancas: [{ id: 'r0', presente: true }] });
+  assert.equal(chamar('listar').pessoas.filter((p) => p.horario).length, 1);
+  chamar('marcar', { mudancas: [{ id: 'r0', presente: false }] });
+  assert.equal(chamar('listar').pessoas.filter((p) => p.horario).length, 0);
+});
+
 test('cadastro na hora entra na lista e reconhece quem já era inscrito', () => {
   const { chamar, linhas } = preparar();
   assert.equal(chamar('cadastrar', { nome: 'Caio Novo', email: 'caio@example.com' }).pessoas.length, 4);

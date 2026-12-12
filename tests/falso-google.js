@@ -47,7 +47,7 @@ function criarServidor(senha = '123456') {
     SpreadsheetApp: { openById: () => planilha, flush() {} },
     FormApp: { openById: () => ({ getResponses: () => respostas }) },
     CacheService: { getScriptCache: () => ({ get: (k) => cache[k] || null, put: (k, v) => { cache[k] = v; }, remove: (k) => { delete cache[k]; } }) },
-    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    LockService: { getScriptLock: () => ({ waitLock() {}, tryLock: () => true, releaseLock() {} }) },
     Utilities: { sleep() {}, getUuid: () => crypto.randomUUID(), formatDate: () => '09:00',
       computeHmacSha256Signature: (texto, chave) => crypto.createHmac('sha256', chave).update(texto).digest(),
       base64EncodeWebSafe: (bytes) => bytes.toString('base64url') },

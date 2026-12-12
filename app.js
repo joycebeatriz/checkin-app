@@ -276,4 +276,7 @@ if (sessao) {
       avisar(erro.message, true);
     })
     .finally(() => { $('carregando').hidden = true; });
+} else {
+  // Prepara o servidor enquanto a senha é digitada; se falhar, o login só fica mais lento.
+  fetch(API_URL, { method: 'POST', body: JSON.stringify({ acao: 'aquecer' }) }).catch(() => {});
 }
