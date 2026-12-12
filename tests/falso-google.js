@@ -11,7 +11,7 @@ const PESSOAS = [
 ];
 
 function criarServidor() {
-  const props = { SENHA: 'senha-de-teste', FORM_ID: 'form', PLANILHA_ID: 'planilha' };
+  const props = { SENHA: '123456', FORM_ID: 'form', PLANILHA_ID: 'planilha' };
   const linhas = [['ID', 'Nome', 'E-mail', 'Tipo', 'Horário']];
   const cache = {};
   const aba = {

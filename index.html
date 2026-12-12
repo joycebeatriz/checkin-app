@@ -5,19 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Check-in · GDG Goiânia</title>
+  <link rel="icon" href="img/icone.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="faixa" aria-hidden="true"></div>
   <main>
     <header>
-      <p class="marca">GDG Goiânia · Check-in</p>
-      <h1>Criação de Agentes de Inteligência Artificial</h1>
+      <div>
+        <h1><img class="logo" src="img/gdg-goiania.png" alt="Check-in GDG Goiânia" width="380" height="205"></h1>
+        <p>Sábado, 12/12 · 9h às 12h · Hub Goiás</p>
+      </div>
+      <img class="foguete" src="img/foguete.webp" alt="" width="353" height="380">
     </header>
 
     <form id="login" class="cartao">
-      <label for="senha">Senha da equipe</label>
-      <input id="senha" type="password" autocomplete="current-password" required>
+      <h2>Check-in da equipe</h2>
+      <label for="senha">Senha de 6 números</label>
+      <input id="senha" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+        title="Digite os 6 números" autocomplete="current-password" required>
       <button class="principal">Entrar</button>
     </form>
 
@@ -27,11 +36,12 @@
         <div class="vermelho"><dt>Faltam</dt><dd id="faltam">0</dd></div>
         <div class="azul"><dt>Total</dt><dd id="total">0</dd></div>
       </dl>
+      <progress id="progresso" max="1" value="0" aria-label="Check-ins feitos"></progress>
       <p id="lotado" hidden></p>
 
       <div class="filtros">
-        <label for="busca">Buscar pelo nome</label>
-        <input id="busca" type="search" autocomplete="off" placeholder="Digite o nome">
+        <input id="busca" type="search" autocomplete="off" placeholder="Buscar pelo nome" aria-label="Buscar pelo nome">
+        <button id="abrir-cadastro" type="button" class="principal">+ Pessoa sem inscrição</button>
         <div role="group" aria-label="Filtrar lista">
           <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
           <button type="button" data-filtro="faltam" aria-pressed="false">Faltam</button>
@@ -39,16 +49,17 @@
         </div>
       </div>
 
-      <details id="sem-inscricao" class="cartao">
-        <summary>Pessoa sem inscrição</summary>
+      <dialog id="sem-inscricao" aria-labelledby="titulo-cadastro">
+        <h2 id="titulo-cadastro">Pessoa sem inscrição</h2>
         <form id="cadastro">
           <label for="novo-nome">Nome completo</label>
           <input id="novo-nome" autocomplete="off" maxlength="120" required>
           <label for="novo-email">E-mail</label>
           <input id="novo-email" type="email" autocomplete="off" maxlength="200" required>
           <button class="principal">Cadastrar e fazer check-in</button>
+          <button id="cancelar-cadastro" type="button">Cancelar</button>
         </form>
-      </details>
+      </dialog>
 
       <ul id="lista"></ul>
       <p id="vazio" hidden>Ninguém encontrado com essa busca e esse filtro.</p>

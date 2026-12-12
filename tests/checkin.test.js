@@ -4,15 +4,25 @@ const { criarServidor } = require('./falso-google');
 
 function preparar() {
   const servidor = criarServidor();
-  const chamar = (acao, dados) =>
-    JSON.parse(servidor.post(JSON.stringify({ acao, senha: 'senha-de-teste', ...dados })));
-  return { ...servidor, chamar };
+  const pedir = (corpo) => JSON.parse(servidor.post(JSON.stringify(corpo)));
+  const { sessao } = pedir({ acao: 'entrar', senha: '123456' });
+  const chamar = (acao, dados) => pedir({ acao, sessao, ...dados });
+  return { ...servidor, pedir, chamar };
 }
 
-test('senha errada não devolve nomes', () => {
-  const resposta = preparar().chamar('listar', { senha: 'errada' });
-  assert.equal(resposta.codigo, 'SENHA');
+test('sem senha ou sessão válida não devolve nomes', () => {
+  const { pedir } = preparar();
+  assert.equal(pedir({ acao: 'entrar', senha: '000000' }).pessoas, undefined);
+  const resposta = pedir({ acao: 'listar', sessao: 'inventada' });
+  assert.equal(resposta.codigo, 'SESSAO');
   assert.equal(resposta.pessoas, undefined);
+});
+
+test('muitos erros bloqueiam novas entradas, não quem já entrou', () => {
+  const { pedir, chamar } = preparar();
+  for (let i = 0; i < 20; i++) pedir({ acao: 'entrar', senha: '000000' });
+  assert.match(pedir({ acao: 'entrar', senha: '123456' }).erro, /Muitas tentativas/);
+  assert.equal(chamar('listar').pessoas.length, 3);
 });
 
 test('lista sem duplicados e sem e-mail', () => {

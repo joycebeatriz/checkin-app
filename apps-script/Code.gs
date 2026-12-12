@@ -1,6 +1,9 @@
-// Propriedades do script: SENHA e FORM_ID (manuais) e PLANILHA_ID (criada por configurar).
+// Propriedades do script: FORM_ID (manual), SENHA e PLANILHA_ID (criadas por configurar).
 const LUGARES = 40;
 const CACHE_SEGUNDOS = 300;
+const SESSAO_SEGUNDOS = 21600;
+const MAX_ERROS = 20;
+const BLOQUEIO_SEGUNDOS = 600;
 const CABECALHO = ['ID', 'Nome', 'E-mail', 'Tipo', 'Horário'];
 const PERGUNTAS = {
   nome: 'Nome completo',
@@ -10,30 +13,53 @@ const PERGUNTAS = {
 
 const propriedades = () => PropertiesService.getScriptProperties();
 
-// Rode uma vez no editor: autoriza o acesso e cria a planilha de presença.
+// Rode uma vez no editor: autoriza o acesso, sorteia a senha e cria a planilha.
 function configurar() {
-  if (!propriedades().getProperty('SENHA')) throw new Error('Defina a propriedade SENHA.');
+  if (!propriedades().getProperty('SENHA')) {
+    const sorteio = parseInt(Utilities.getUuid().slice(0, 8), 16) % 1000000;
+    propriedades().setProperty('SENHA', String(sorteio).padStart(6, '0'));
+  }
   if (!propriedades().getProperty('PLANILHA_ID')) {
     const planilha = SpreadsheetApp.create('Check-in – Criação de Agentes de IA (12/12/2026)');
     planilha.getSheets()[0].appendRow(CABECALHO);
     propriedades().setProperty('PLANILHA_ID', planilha.getId());
   }
+  console.log(`Senha da equipe: ${propriedades().getProperty('SENHA')}`);
   console.log(`${lerInscritos().length} inscritos. Planilha: ${abrirAba().getParent().getUrl()}`);
 }
 
 function doPost(e) {
   try {
     const pedido = JSON.parse(e.postData.contents);
-    const senha = propriedades().getProperty('SENHA');
-    if (!senha || pedido.senha !== senha) {
-      Utilities.sleep(1000); // Atrasa tentativas de adivinhar a senha.
-      return responder({ codigo: 'SENHA', erro: 'Senha incorreta.' });
+    if (pedido.acao === 'entrar') return responder(entrar(pedido));
+    if (!pedido.sessao || !CacheService.getScriptCache().get(`sessao-${pedido.sessao}`)) {
+      return responder({ codigo: 'SESSAO', erro: 'Entre de novo com a senha da equipe.' });
     }
     return responder(executar(pedido));
   } catch (erro) {
     console.error(erro);
     return responder({ erro: 'Erro no servidor. Tente de novo.' });
   }
+}
+
+// O bloqueio só vale para novas entradas: quem já entrou continua trabalhando.
+function entrar({ senha }) {
+  const cache = CacheService.getScriptCache();
+  const trava = LockService.getScriptLock();
+  trava.waitLock(15000);
+  try {
+    const erros = Number(cache.get('erros') || 0);
+    if (erros >= MAX_ERROS) return { erro: 'Muitas tentativas. Espere 10 minutos.' };
+    if (senha !== propriedades().getProperty('SENHA')) {
+      cache.put('erros', String(erros + 1), BLOQUEIO_SEGUNDOS);
+      return { erro: 'Senha incorreta.' };
+    }
+  } finally {
+    trava.releaseLock();
+  }
+  const sessao = Utilities.getUuid();
+  cache.put(`sessao-${sessao}`, '1', SESSAO_SEGUNDOS);
+  return { sessao, ...montarEstado() };
 }
 
 function executar(pedido) {

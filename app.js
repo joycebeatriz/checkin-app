@@ -1,8 +1,8 @@
 const INTERVALO_ATUALIZACAO = 20000;
-const CHAVE_SENHA = 'checkin-senha';
+const CHAVE_SESSAO = 'checkin-sessao';
 
 const $ = (id) => document.getElementById(id);
-let senha = sessionStorage.getItem(CHAVE_SENHA) || '';
+let sessao = sessionStorage.getItem(CHAVE_SESSAO) || '';
 let estado = { versao: 0, lugares: 0, pessoas: [] };
 let filtro = 'todos';
 const salvando = new Set();
@@ -10,6 +10,9 @@ let temporizadorAviso;
 
 function avisar(texto, erro = false) {
   clearTimeout(temporizadorAviso);
+  // Com o cadastro aberto, o aviso precisa estar dentro dele para não ficar encoberto.
+  const cadastro = $('sem-inscricao');
+  (cadastro.open ? cadastro : document.querySelector('main')).append($('aviso'));
   $('aviso').textContent = texto;
   $('aviso').classList.toggle('erro', erro);
   temporizadorAviso = setTimeout(() => { $('aviso').textContent = ''; }, 5000);
@@ -21,15 +24,19 @@ async function chamar(acao, dados = {}) {
     // Sem Content-Type JSON: o Apps Script não responde ao preflight de CORS.
     const http = await fetch(API_URL, {
       method: 'POST',
-      body: JSON.stringify({ acao, senha, ...dados }),
+      body: JSON.stringify({ acao, sessao, ...dados }),
     });
     resposta = await http.json();
   } catch {
     throw new Error('Sem conexão com o servidor. Tente de novo.');
   }
   if (resposta.erro) {
-    if (resposta.codigo === 'SENHA') sair();
+    if (resposta.codigo === 'SESSAO') sair();
     throw new Error(resposta.erro);
+  }
+  if (resposta.sessao) {
+    sessao = resposta.sessao;
+    sessionStorage.setItem(CHAVE_SESSAO, sessao);
   }
   // Respostas podem chegar fora de ordem; vale a mais recente do servidor.
   if (resposta.versao >= estado.versao) estado = resposta;
@@ -37,8 +44,9 @@ async function chamar(acao, dados = {}) {
 }
 
 function sair() {
-  senha = '';
-  sessionStorage.removeItem(CHAVE_SENHA);
+  sessao = '';
+  sessionStorage.removeItem(CHAVE_SESSAO);
+  $('sem-inscricao').close();
   $('painel').hidden = true;
   $('login').hidden = false;
 }
@@ -46,9 +54,19 @@ function sair() {
 const normalizar = (texto) =>
   texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
 
+function iniciais(nome) {
+  const partes = nome.split(/\s+/);
+  return partes[0][0] + (partes.length > 1 ? partes.at(-1)[0] : '');
+}
+
 function criarItem(pessoa) {
   const item = document.createElement('li');
   item.classList.toggle('presente', Boolean(pessoa.horario));
+
+  const selo = document.createElement('span');
+  selo.className = 'selo';
+  selo.setAttribute('aria-hidden', 'true');
+  selo.textContent = pessoa.horario ? '✓' : iniciais(pessoa.nome);
 
   const texto = document.createElement('div');
   const nome = document.createElement('strong');
@@ -68,7 +86,7 @@ function criarItem(pessoa) {
   }
   botao.onclick = () => alternar(pessoa);
 
-  item.append(texto, botao);
+  item.append(selo, texto, botao);
   return item;
 }
 
@@ -77,6 +95,7 @@ function desenhar() {
   $('presentes').textContent = presentes;
   $('faltam').textContent = estado.pessoas.length - presentes;
   $('total').textContent = estado.pessoas.length;
+  $('progresso').value = presentes / (estado.pessoas.length || 1);
   $('lotado').textContent = `A sala chegou ao limite de ${estado.lugares} lugares.`;
   $('lotado').hidden = presentes < estado.lugares;
 
@@ -108,9 +127,8 @@ async function alternar(pessoa) {
   }
 }
 
-async function entrar() {
-  await chamar('listar');
-  sessionStorage.setItem(CHAVE_SENHA, senha);
+async function entrar(acao, dados) {
+  await chamar(acao, dados);
   $('login').hidden = true;
   $('painel').hidden = false;
 }
@@ -130,17 +148,19 @@ async function enviar(evento, tarefa) {
 }
 
 $('login').onsubmit = (evento) => enviar(evento, async () => {
-  senha = $('senha').value;
-  await entrar();
+  await entrar('entrar', { senha: $('senha').value });
   $('busca').focus();
 });
 
 $('cadastro').onsubmit = (evento) => enviar(evento, async () => {
   const nome = $('novo-nome').value;
   await chamar('cadastrar', { nome, email: $('novo-email').value });
-  $('sem-inscricao').open = false;
+  $('sem-inscricao').close();
   avisar(`${nome}: presença confirmada!`);
 });
+
+$('abrir-cadastro').onclick = () => $('sem-inscricao').showModal();
+$('cancelar-cadastro').onclick = () => $('sem-inscricao').close();
 
 $('busca').oninput = desenhar;
 
@@ -159,4 +179,4 @@ setInterval(() => {
   chamar('listar').catch((erro) => avisar(erro.message, true));
 }, INTERVALO_ATUALIZACAO);
 
-if (senha) entrar().catch((erro) => avisar(erro.message, true));
+if (sessao) entrar('listar').catch((erro) => avisar(erro.message, true));
