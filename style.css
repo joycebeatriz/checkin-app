@@ -39,10 +39,10 @@ body::before {
 
 main { max-width: 960px; margin: 0 auto; padding: 20px 16px 96px; }
 
-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .logo { display: block; width: clamp(96px, 16vw, 132px); height: auto; }
 .mascote { width: clamp(56px, 10vw, 84px); height: auto; flex-shrink: 0; }
-h1 { margin: 0; }
+h1 { margin: 0 auto 0 0; }
 h2, #login h1 { margin: 0 0 16px; font-size: 22px; }
 
 .cartao { padding: 24px; background: #fff; border-radius: 20px; box-shadow: var(--sombra); }
@@ -92,19 +92,28 @@ button:disabled { opacity: .6; cursor: wait; }
 #login button { width: 100%; min-height: 52px; }
 #senha { font-size: 28px; letter-spacing: .4em; text-align: center; }
 
+/* Os números também são os filtros da lista: o escolhido fica preenchido. */
 #numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 12px; }
-#numeros div { padding: 12px 16px; border-radius: 22px; box-shadow: var(--sombra); }
-#numeros dt { font-size: clamp(14px, 3.6vw, 17px); font-weight: 500; white-space: nowrap; }
-#numeros dd {
-  margin: 0;
-  font-size: clamp(40px, 10vw, 64px);
+#numeros button {
+  padding: 12px 16px;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--cor);
+  box-shadow: var(--sombra);
+  font-size: clamp(14px, 3.6vw, 17px);
+  font-weight: 500;
+  text-align: left;
+}
+#numeros strong {
+  display: block;
+  font-size: clamp(40px, 10vw, 60px);
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
   line-height: 1.05;
 }
-.verde { background: linear-gradient(135deg, #188038, #0d652d); color: #fff; }
-.vermelho { background: linear-gradient(135deg, #fff, #fce0dd); color: #b3261e; }
-.azul { background: linear-gradient(135deg, #fff, #d2e3fc); color: #185abc; }
+#numeros [aria-pressed=true] { background: var(--cor); color: #fff; }
+.verde { --cor: var(--verde); }
+.vermelho { --cor: var(--vermelho); }
+.azul { --cor: var(--azul); }
 
 progress { display: block; width: 100%; height: 6px; border: 0; border-radius: 99px; overflow: hidden; background: #d2e3fc; appearance: none; }
 progress::-webkit-progress-bar { background: #d2e3fc; }
@@ -119,12 +128,10 @@ progress::-moz-progress-bar { background: #34a853; }
 .icone:hover { background: #d2e3fc; }
 .icone svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-.seletor { display: flex; gap: 4px; margin: 4px 0 14px; padding: 4px; background: rgb(255 255 255 / .6); border-radius: 999px; }
-.seletor button { flex: 1; padding: 8px; background: transparent; color: #3c4043; white-space: nowrap; }
-.seletor [aria-pressed=true] { background: var(--texto); color: #fff; }
+#titulo-lista { display: flex; align-items: baseline; gap: 8px; margin: 8px 4px 10px; font-size: 18px; }
+#quantidade { color: var(--suave); font-weight: 500; }
 
 #carregando { margin-top: 40vh; font-size: 20px; text-align: center; }
-#sair { display: block; margin: 24px auto 0; }
 
 ul {
   display: grid;

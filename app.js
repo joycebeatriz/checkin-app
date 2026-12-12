@@ -4,6 +4,11 @@ const CHAVE_SESSAO = 'checkin-sessao';
 const $ = (id) => document.getElementById(id);
 let sessao = localStorage.getItem(CHAVE_SESSAO) || '';
 let estado = { versao: 0, lugares: 0, pessoas: [] };
+const TITULOS = {
+  todos: 'Todos os participantes',
+  faltam: 'Ainda não chegaram',
+  presentes: 'Já fizeram check-in',
+};
 let filtro = 'todos';
 // Mudanças já mostradas na tela e ainda não salvas: id → horário ('' desfaz).
 const pendentes = new Map();
@@ -129,6 +134,8 @@ function desenhar() {
     return termos.every((termo) => nome.includes(termo));
   });
   $('lista').replaceChildren(...visiveis.map(criarItem));
+  $('nome-filtro').textContent = TITULOS[filtro];
+  $('quantidade').textContent = visiveis.length;
   $('vazio').hidden = visiveis.length > 0;
 }
 

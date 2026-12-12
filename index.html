@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
   <div class="faixa" aria-hidden="true"></div>
@@ -29,13 +29,16 @@
       <header>
         <h1><img class="logo" src="img/gdg-goiania.png" alt="Check-in GDG Goiânia" width="380" height="205"></h1>
         <img class="mascote" src="img/estrela.webp" alt="" width="358" height="380">
+        <button id="sair" type="button" class="icone" title="Sair deste aparelho" aria-label="Sair deste aparelho">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>
+        </button>
       </header>
 
-      <dl id="numeros">
-        <div class="verde"><dt>Check-in</dt><dd id="presentes">0</dd></div>
-        <div class="vermelho"><dt>Faltam</dt><dd id="faltam">0</dd></div>
-        <div class="azul"><dt>Total</dt><dd id="total">0</dd></div>
-      </dl>
+      <div id="numeros" role="group" aria-label="Filtrar lista">
+        <button type="button" data-filtro="presentes" aria-pressed="false" class="verde">Check-in <strong id="presentes">0</strong></button>
+        <button type="button" data-filtro="faltam" aria-pressed="false" class="vermelho">Faltam <strong id="faltam">0</strong></button>
+        <button type="button" data-filtro="todos" aria-pressed="true" class="azul">Total <strong id="total">0</strong></button>
+      </div>
       <progress id="progresso" max="1" value="0" aria-label="Check-ins feitos"></progress>
       <p id="lotado" hidden></p>
 
@@ -47,11 +50,6 @@
         <button id="baixar-csv" type="button" class="icone" title="Baixar CSV" aria-label="Baixar CSV dos presentes">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></svg>
         </button>
-      </div>
-      <div class="seletor" role="group" aria-label="Filtrar lista">
-        <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
-        <button type="button" data-filtro="faltam" aria-pressed="false">Faltam</button>
-        <button type="button" data-filtro="presentes" aria-pressed="false">Check-in feito</button>
       </div>
 
       <dialog id="sem-inscricao" aria-labelledby="titulo-cadastro">
@@ -75,14 +73,14 @@
         </form>
       </dialog>
 
+      <h2 id="titulo-lista"><span id="nome-filtro"></span> <span id="quantidade"></span></h2>
       <ul id="lista"></ul>
       <p id="vazio" hidden>Ninguém encontrado com essa busca e esse filtro.</p>
-      <button id="sair" type="button" class="desfazer">Sair deste aparelho</button>
     </section>
 
     <p id="aviso" role="status" aria-live="polite"></p>
   </main>
-  <script src="config.js?v=11"></script>
-  <script src="app.js?v=11"></script>
+  <script src="config.js?v=12"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
