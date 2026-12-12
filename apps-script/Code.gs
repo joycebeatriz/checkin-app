@@ -189,7 +189,9 @@ function comoTexto(valores) {
 // Abrir a planilha é lento: uma vez por execução basta.
 let planilhaAberta;
 function abrirPlanilha() {
-  planilhaAberta ||= SpreadsheetApp.openById(propriedades().getProperty('PLANILHA_ID'));
+  if (!planilhaAberta) {
+    planilhaAberta = SpreadsheetApp.openById(propriedades().getProperty('PLANILHA_ID'));
+  }
   return planilhaAberta;
 }
 

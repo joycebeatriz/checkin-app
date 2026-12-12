@@ -22,7 +22,7 @@ No GitHub: *Settings > Pages > Deploy from a branch*, pasta `/ (root)`.
 
 ## Certificados
 
-Depois do evento, *Baixar CSV dos presentes* gera nome, e-mail e horário de quem fez check-in. O arquivo tem dados pessoais: não o envie para este repositório (o `.gitignore` já bloqueia `*.csv`).
+Depois do evento, *Baixar CSV* gera nome, e-mail e horário de quem fez check-in. O arquivo tem dados pessoais: não o envie para este repositório (o `.gitignore` já bloqueia `*.csv`).
 
 ## Testar
 
