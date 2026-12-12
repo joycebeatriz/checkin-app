@@ -74,8 +74,7 @@ button:disabled { opacity: .6; cursor: wait; }
   overflow: auto;
   text-align: center;
 }
-#login .foguete { width: 110px; }
-#login .logo { width: 150px; margin: 8px auto 16px; }
+#login .foguete { width: 130px; margin-bottom: 12px; }
 #login button { width: 100%; min-height: 52px; }
 #senha { font-size: 28px; letter-spacing: .4em; text-align: center; }
 
