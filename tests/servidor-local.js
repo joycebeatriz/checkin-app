@@ -16,7 +16,8 @@ http.createServer(async (req, res) => {
     for await (const parte of req) corpo += parte;
     return res.end(servidor.post(corpo));
   }
-  const url = req.url === '/' ? '/index.html' : req.url;
+  const { pathname } = new URL(req.url, 'http://localhost');
+  const url = pathname === '/' ? '/index.html' : pathname;
   if (url === '/config.js') return res.end("const API_URL = '/api';");
   if (!TIPOS[url]) return res.writeHead(404).end();
   res.setHeader('Content-Type', TIPOS[url]);
