@@ -89,8 +89,7 @@ function criarItem(pessoa) {
   item.classList.toggle('presente', Boolean(pessoa.horario));
 
   const selo = document.createElement('span');
-  // A cor sai do nome, então não muda ao filtrar a lista.
-  selo.className = `selo cor-${(pessoa.nome.charCodeAt(0) + pessoa.nome.length) % 4}`;
+  selo.className = 'selo';
   selo.setAttribute('aria-hidden', 'true');
   selo.textContent = pessoa.horario ? '✓' : iniciais(pessoa.nome);
 
