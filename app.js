@@ -98,11 +98,9 @@ function criarItem(pessoa) {
   nome.textContent = pessoa.nome;
   const detalhe = document.createElement('small');
   detalhe.textContent = [
+    pessoa.horario ? `Chegou às ${pessoa.horario}` : pessoa.detalhe,
     pessoa.salvando && 'Salvando…',
-    pessoa.horario && `Presente às ${pessoa.horario}`,
-    pessoa.detalhe,
-  ]
-    .filter(Boolean).join(' · ');
+  ].filter(Boolean).join(' · ');
   const email = document.createElement('small');
   email.textContent = pessoa.email;
   texto.append(nome, email, detalhe);

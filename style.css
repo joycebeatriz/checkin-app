@@ -3,13 +3,16 @@
 
 :root {
   --azul: #1a6ce0;
+  --azul-claro: #e3edfd;
   --verde: #0b7a3e;
+  --verde-claro: #d5f3de;
   --vermelho: #b3261e;
-  --texto: #1c1c1c;
-  --suave: #55595f;
-  --linha: #dfe6ee;
-  --borda: #868c94;
-  --fundo: #eff4f9;
+  --texto: #20232b;
+  --suave: #5a6070;
+  --linha: #edf0f7;
+  --borda: #868c9a;
+  --fundo: #f6f8fd;
+  --sombra: 0 1px 2px rgb(40 60 120 / .05), 0 8px 24px rgb(40 60 120 / .07);
 }
 
 body {
@@ -19,21 +22,29 @@ body {
   font: 16px/1.5 'Google Sans Flex', Arial, sans-serif;
 }
 
+/* Brilho suave nas cores do Gemini, só no alto da página. */
+body::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 250px;
+  background: linear-gradient(100deg, #cfe0ff, #e2dafc 50%, #fddde6);
+  mask-image: linear-gradient(#000, transparent);
+}
+
 .faixa {
   height: 5px;
   background: linear-gradient(90deg, #4285f4 25%, #ea4335 25% 50%, #fbbc04 50% 75%, #34a853 75%);
 }
 
-main { max-width: 720px; margin: 0 auto; padding: 0 16px 96px; }
+main { max-width: 680px; margin: 0 auto; padding: 0 16px 96px; }
 h1, h2, p { margin: 0; }
-h1, h2 { font-weight: 900; line-height: 1.15; text-transform: uppercase; }
+h1, h2 { font-weight: 800; line-height: 1.2; }
 
-.topo { padding: 12px 0 6px; }
-.pilula { display: inline-block; padding: 3px 12px; border-radius: 999px; background: #fff; color: #000; }
-
-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-header h1 { padding: 7px 14px; line-height: 0; }
-.logo { width: 50px; height: auto; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 12px 0 14px; }
+header h1 { line-height: 0; }
+.logo { width: 60px; height: auto; }
 .mascote { height: auto; }
 
 /* Controles */
@@ -42,7 +53,7 @@ input {
   height: 52px;
   padding: 0 16px;
   border: 1px solid var(--borda);
-  border-radius: 18px;
+  border-radius: 16px;
   background: #fff;
   color: inherit;
   font: inherit;
@@ -53,7 +64,7 @@ button {
   padding: 8px 16px;
   border: 0;
   border-radius: 999px;
-  background: var(--fundo);
+  background: #eceff6;
   color: inherit;
   font: inherit;
   font-weight: 700;
@@ -65,6 +76,7 @@ button:disabled { opacity: .6; cursor: wait; }
 
 .principal { background: var(--azul); color: #fff; }
 
+svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .icone {
   display: grid;
   place-items: center;
@@ -72,123 +84,135 @@ button:disabled { opacity: .6; cursor: wait; }
   width: 52px;
   height: 52px;
   padding: 0;
-  border-radius: 18px;
-  background: #fff;
+  border-radius: 16px;
+  background: var(--azul-claro);
   color: var(--azul);
 }
-.icone svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #sair { margin-right: -14px; background: transparent; color: var(--suave); }
 
 /* Login */
 #login {
   position: fixed;
-  inset: 5px 0 0;
+  inset: 70px 0 0;
   width: min(380px, calc(100% - 32px));
   height: fit-content;
-  max-height: calc(100% - 24px);
   margin: auto;
-  padding: 32px 24px 24px;
-  overflow: auto;
-  border-radius: 28px;
+  padding: 0 24px 24px;
+  border-radius: 32px;
   background: #fff;
+  box-shadow: var(--sombra);
   text-align: center;
 }
-#login .mascote { width: 112px; }
-#login h1 { margin: 12px 0 20px; font-size: 24px; }
+/* A estrela sai para fora do cartão. */
+#login .mascote { width: 132px; margin-top: -70px; }
+#login h1 { margin: 8px 0 20px; font-size: 26px; }
 #login label { color: var(--suave); }
-#login button { width: 100%; min-height: 52px; }
+#login button { width: 100%; min-height: 54px; }
 #senha { height: 60px; margin: 8px 0 12px; font-size: 28px; letter-spacing: .4em; text-align: center; }
 #carregando { margin-top: 40vh; color: var(--suave); font-size: 18px; text-align: center; }
 
 /* Os números também são os filtros da lista: o escolhido ganha o contorno. */
-#numeros { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; }
+#numeros { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px; }
 #numeros button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  min-height: 72px;
-  padding: 10px 12px 10px 10px;
-  border-radius: 20px;
-  color: #000;
-  font-size: 14px;
+  padding: 12px 18px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: var(--sombra);
+  color: var(--suave);
+  font-size: 15px;
   font-weight: 500;
+  line-height: 1.2;
+  text-align: left;
 }
-#numeros .pilula { padding: 3px 10px; }
-#numeros strong { color: var(--cor); font-size: clamp(26px, 8.4vw, 40px); font-variant-numeric: tabular-nums; font-weight: 900; line-height: 1; }
-#numeros [aria-pressed=true] { outline: 3px solid var(--cor); outline-offset: 2px; }
-#numeros :focus-visible { outline: 3px solid #8ab4f8; outline-offset: 3px; }
-#numeros [data-filtro=presentes] { --cor: var(--verde); background: #c4eed0; }
-#numeros [data-filtro=faltam] { --cor: #8a5a00; background: #feefc3; }
-#numeros [data-filtro=todos] { --cor: var(--azul); background: #d2e3fc; }
+#numeros strong {
+  display: block;
+  margin-top: 2px;
+  color: var(--texto);
+  font-size: 34px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1;
+}
+#numeros [aria-pressed=true] { outline: 2px solid var(--azul); outline-offset: 2px; }
+#numeros :focus-visible { outline: 3px solid #8ab4f8; outline-offset: 2px; }
 #numeros .destaque {
   position: relative;
-  flex-direction: column;
-  align-items: flex-start;
   grid-row: span 2;
-  padding: 14px;
-  font-size: 17px;
+  padding: 20px;
+  background: linear-gradient(135deg, #cfe1ff, #ddd5fb 55%, #fbd9e3);
+  color: var(--texto);
+  font-size: 18px;
 }
-#numeros .destaque strong { font-size: clamp(60px, 19vw, 92px); }
-#numeros .mascote { position: absolute; top: 10px; right: 10px; width: clamp(44px, 14vw, 72px); }
-
+#numeros .destaque strong { margin-top: 6px; font-size: clamp(68px, 21vw, 96px); }
+#numeros .mascote { position: absolute; top: -22px; right: 8px; width: clamp(68px, 21vw, 104px); }
 #lotado { margin-top: 16px; color: var(--vermelho); font-weight: 700; }
 
 /* A busca e os atalhos continuam visíveis ao rolar a lista. */
-.filtros { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; padding: 12px 0; background: var(--fundo); }
-.filtros input { flex: 1; min-width: 0; }
+.filtros { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; margin: 8px -16px 0; padding: 12px 16px; background: var(--fundo); }
+.filtros input { flex: 1; min-width: 0; padding-left: 48px; }
+.lupa { position: absolute; top: 26px; left: 32px; color: var(--suave); pointer-events: none; }
 
 /* Lista */
-#titulo-lista { display: flex; justify-content: space-between; margin: 4px 4px 10px; color: var(--azul); font-size: 20px; }
-#quantidade { color: var(--suave); font-weight: 500; }
+#titulo-lista { display: flex; align-items: center; gap: 8px; margin: 8px 4px 12px; font-size: 20px; }
+#quantidade { padding: 2px 10px; border-radius: 999px; background: var(--azul-claro); color: var(--azul); font-size: 15px; }
 #vazio { padding: 24px; color: var(--suave); text-align: center; }
 
-ul { margin: 0; padding: 0; overflow: hidden; border-radius: 24px; background: #fff; list-style: none; }
-li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+ul { margin: 0; padding: 0; overflow: hidden; border-radius: 24px; background: #fff; box-shadow: var(--sombra); list-style: none; }
+li { display: flex; align-items: center; gap: 12px; padding: 14px; }
 li + li { border-top: 1px solid var(--linha); }
 li div { flex: 1; min-width: 0; line-height: 1.35; }
-li strong { display: block; overflow-wrap: anywhere; }
-small { display: block; color: var(--suave); font-size: 14px; overflow-wrap: anywhere; }
-li.presente small:last-child { color: var(--verde); font-weight: 500; }
-li button { flex-shrink: 0; width: 98px; padding: 8px; font-size: 15px; }
+li strong { display: block; font-weight: 700; overflow-wrap: anywhere; }
+small { display: block; color: var(--suave); font-size: 13.5px; overflow-wrap: anywhere; }
+li.presente small:last-child { color: var(--verde); font-weight: 600; }
+li button { flex-shrink: 0; width: 92px; padding: 8px 4px; font-size: 15px; }
 
 .selo {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: var(--fundo);
+  background: var(--azul-claro);
   color: var(--azul);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   text-transform: uppercase;
 }
-li .desfazer { border: 1px solid var(--borda); background: #fff; }
-li.presente .selo { background: #c4eed0; color: var(--verde); font-size: 20px; }
+li.presente .selo { background: var(--verde-claro); color: var(--verde); font: 700 20px Arial, sans-serif; }
 
 /* Janelas e avisos */
 dialog { width: min(400px, calc(100% - 32px)); padding: 24px; border: 0; border-radius: 28px; color: inherit; }
-dialog::backdrop { background: rgb(0 0 0 / .6); }
-dialog h2 { margin-bottom: 12px; font-size: 20px; }
+dialog::backdrop { background: rgb(32 35 60 / .45); }
+dialog h2 { margin-bottom: 12px; font-size: 22px; }
 dialog label { display: block; margin: 12px 0 4px; font-weight: 500; }
-dialog button { width: 100%; min-height: 48px; margin-top: 8px; }
+dialog button { width: 100%; min-height: 50px; margin-top: 8px; }
 dialog .principal { margin-top: 20px; }
 
 #aviso:not(:empty) {
   position: fixed;
   inset: auto 16px 16px;
+  z-index: 2;
   max-width: 480px;
   margin: 0 auto;
   padding: 14px 18px;
   border-radius: 18px;
-  background: var(--texto);
-  color: #fff;
+  background: var(--verde-claro);
+  box-shadow: 0 8px 28px rgb(40 60 120 / .2);
+  color: #07502a;
+  font-weight: 500;
 }
-#aviso.erro { background: #b3261e; }
+#aviso.erro { background: #b3261e; color: #fff; }
 
 /* No celular a confirmação abre embaixo, perto do polegar. */
 @media (max-width: 600px) {
   #desfazer { margin-bottom: 16px; }
+
+  /* O e-mail passa por baixo do botão para caber em uma linha. */
+  li { display: grid; grid-template-columns: 40px 1fr 92px; gap: 0 12px; }
+  li div { display: contents; }
+  li strong { align-self: center; line-height: 1.25; }
+  li button { grid-area: 1 / 3; }
+  .selo { grid-area: 1 / 1; }
+  small { grid-column: 2 / -1; line-height: 1.4; }
 }

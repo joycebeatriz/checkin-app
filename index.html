@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..900&display=swap">
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
   <div class="faixa" aria-hidden="true"></div>
@@ -28,22 +28,23 @@
     <section id="painel" hidden>
       <div class="topo">
         <header>
-          <h1 class="pilula"><img class="logo" src="img/icone.png" alt="Check-in GDG Goiânia" width="230" height="128"></h1>
+          <h1><img class="logo" src="img/icone.png" alt="Check-in GDG Goiânia" width="230" height="128"></h1>
           <button id="sair" type="button" class="icone" title="Sair deste aparelho" aria-label="Sair deste aparelho">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>
           </button>
         </header>
 
         <div id="numeros" role="group" aria-label="Filtrar lista">
-          <button type="button" data-filtro="presentes" aria-pressed="false" class="destaque"><span class="pilula">Check-in</span> <strong id="presentes">0</strong>
+          <button type="button" data-filtro="presentes" aria-pressed="false" class="destaque">Check-in <strong id="presentes">0</strong>
             <img class="mascote" src="img/estrela.webp" alt="" width="358" height="380"></button>
-          <button type="button" data-filtro="faltam" aria-pressed="false"><span class="pilula">Faltam</span> <strong id="faltam">0</strong></button>
-          <button type="button" data-filtro="todos" aria-pressed="true"><span class="pilula">Total</span> <strong id="total">0</strong></button>
+          <button type="button" data-filtro="faltam" aria-pressed="false">Faltam <strong id="faltam">0</strong></button>
+          <button type="button" data-filtro="todos" aria-pressed="true">Total <strong id="total">0</strong></button>
         </div>
         <p id="lotado" hidden></p>
       </div>
 
       <div class="filtros">
+        <svg class="lupa" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-4-4"/></svg>
         <input id="busca" type="search" autocomplete="off" placeholder="Buscar pelo nome" enterkeyhint="search" aria-label="Buscar pelo nome">
         <button id="abrir-cadastro" type="button" class="icone" title="Pessoa sem inscrição" aria-label="Pessoa sem inscrição">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 20v-1.5a4.5 4.5 0 0 0-4.5-4.5h-4A4.5 4.5 0 0 0 2 18.5V20M8.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM19 8v6M16 11h6"/></svg>
@@ -81,7 +82,7 @@
 
     <p id="aviso" role="status" aria-live="polite"></p>
   </main>
-  <script src="config.js?v=17"></script>
-  <script src="app.js?v=17"></script>
+  <script src="config.js?v=20"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>
