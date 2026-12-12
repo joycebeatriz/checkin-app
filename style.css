@@ -59,6 +59,8 @@ button:disabled { opacity: .6; cursor: wait; }
 
 .principal { border-color: var(--preto); background: var(--preto); color: #fff; }
 
+.perigo { border-color: var(--vermelho); background: var(--vermelho); }
+
 svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .icone {
   display: grid;
@@ -136,6 +138,9 @@ li button { flex-shrink: 0; width: 92px; padding: 8px 4px; font-size: 15px; }
   text-transform: uppercase;
 }
 li.presente .selo { background: var(--verde-claro); color: var(--verde); font: 700 20px Arial, sans-serif; }
+
+li.manual .selo { background: var(--azul); color: var(--preto); }
+li.manual .selo svg { width: 22px; }
 
 /* Janelas e avisos */
 dialog { width: min(400px, calc(100% - 32px)); padding: 24px; border: 0; border-radius: 28px; color: inherit; }

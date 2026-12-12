@@ -62,9 +62,13 @@ async function insistir(tarefa, tentativas = 3) {
   }
 }
 
+// Quem foi adicionado na hora só existe com check-in: sem ele, o servidor apaga a pessoa.
+const ehManual = (pessoa) => pessoa.detalhe === 'Sem inscrição';
+
 function listarPessoas() {
-  return estado.pessoas.map((p) =>
-    pendentes.has(p.id) ? { ...p, horario: pendentes.get(p.id), salvando: true } : p);
+  return estado.pessoas
+    .map((p) => (pendentes.has(p.id) ? { ...p, horario: pendentes.get(p.id), salvando: true } : p))
+    .filter((p) => p.horario || !ehManual(p));
 }
 
 function sair() {
@@ -86,13 +90,16 @@ function iniciais(nome) {
 }
 
 function criarItem(pessoa) {
+  const manual = ehManual(pessoa);
   const item = document.createElement('li');
   item.classList.toggle('presente', Boolean(pessoa.horario));
+  item.classList.toggle('manual', manual);
 
   const selo = document.createElement('span');
   selo.className = 'selo';
   selo.setAttribute('aria-hidden', 'true');
-  selo.textContent = pessoa.horario ? '✓' : iniciais(pessoa.nome);
+  if (manual) selo.append($('abrir-cadastro').firstElementChild.cloneNode(true));
+  else selo.textContent = pessoa.horario ? '✓' : iniciais(pessoa.nome);
 
   const texto = document.createElement('div');
   const nome = document.createElement('strong');
@@ -100,6 +107,7 @@ function criarItem(pessoa) {
   const detalhe = document.createElement('small');
   detalhe.textContent = [
     pessoa.horario ? `Chegou às ${pessoa.horario}` : pessoa.detalhe,
+    manual && pessoa.detalhe,
     pessoa.salvando && 'Salvando…',
   ].filter(Boolean).join(' · ');
   const email = document.createElement('small');
@@ -108,7 +116,7 @@ function criarItem(pessoa) {
 
   const botao = document.createElement('button');
   botao.className = pessoa.horario ? 'desfazer' : 'principal';
-  botao.textContent = pessoa.horario ? 'Desfazer' : 'Check-in';
+  botao.textContent = !pessoa.horario ? 'Check-in' : manual ? 'Excluir' : 'Desfazer';
   botao.setAttribute('aria-label', `${botao.textContent}: ${pessoa.nome}`);
   botao.onclick = () => alternar(pessoa);
 
@@ -171,6 +179,10 @@ async function baixarCsv() {
 
 function confirmarDesfazer(pessoa) {
   const janela = $('desfazer');
+  const manual = ehManual(pessoa);
+  $('titulo-desfazer').textContent = manual ? 'Excluir participante?' : 'Desfazer check-in?';
+  $('confirmar-desfazer').textContent = manual ? 'Excluir' : 'Desfazer check-in';
+  $('confirmar-desfazer').classList.toggle('perigo', manual);
   $('nome-desfazer').textContent = pessoa.nome;
   janela.returnValue = '';
   janela.showModal();

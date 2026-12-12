@@ -80,6 +80,16 @@ test('cadastro na hora entra na lista e reconhece quem já era inscrito', () => 
   assert.ok(chamar('cadastrar', { nome: 'Caio Novo', email: 'caio@example.com' }).erro);
 });
 
+test('excluir quem foi adicionado na hora não afeta os inscritos', () => {
+  const { chamar } = preparar();
+  const { pessoas } = chamar('cadastrar', { nome: 'Caio Novo', email: 'caio@example.com' });
+  const manual = pessoas.find((p) => p.nome === 'Caio Novo');
+  assert.equal(manual.detalhe, 'Sem inscrição'); // A página reconhece os manuais por este texto.
+  chamar('marcar', { mudancas: [{ id: 'r0', presente: true }] });
+  const depois = chamar('marcar', { mudancas: [manual.id, 'r0'].map((id) => ({ id, presente: false })) });
+  assert.deepEqual(depois.pessoas.map((p) => p.id), ['r0', 'r1', 'r2']);
+});
+
 test('recusa dados e ações inválidos', () => {
   const { chamar } = preparar();
   assert.ok(chamar('cadastrar', { nome: 'X', email: 'x' }).erro);
