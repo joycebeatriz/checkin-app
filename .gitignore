@@ -1,0 +1,6 @@
+# Dados de participantes e credenciais nunca vão para o repositório
+*.csv
+*.xlsx
+.env
+.clasp.json
+.DS_Store

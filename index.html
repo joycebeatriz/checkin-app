@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Check-in · GDG Goiânia</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="faixa" aria-hidden="true"></div>
+  <main>
+    <header>
+      <p class="marca">GDG Goiânia · Check-in</p>
+      <h1>Criação de Agentes de Inteligência Artificial</h1>
+    </header>
+
+    <form id="login" class="cartao">
+      <label for="senha">Senha da equipe</label>
+      <input id="senha" type="password" autocomplete="current-password" required>
+      <button class="principal">Entrar</button>
+    </form>
+
+    <section id="painel" hidden>
+      <dl id="numeros">
+        <div class="verde"><dt>Check-in</dt><dd id="presentes">0</dd></div>
+        <div class="vermelho"><dt>Faltam</dt><dd id="faltam">0</dd></div>
+        <div class="azul"><dt>Total</dt><dd id="total">0</dd></div>
+      </dl>
+      <p id="lotado" hidden></p>
+
+      <div class="filtros">
+        <label for="busca">Buscar pelo nome</label>
+        <input id="busca" type="search" autocomplete="off" placeholder="Digite o nome">
+        <div role="group" aria-label="Filtrar lista">
+          <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
+          <button type="button" data-filtro="faltam" aria-pressed="false">Faltam</button>
+          <button type="button" data-filtro="presentes" aria-pressed="false">Check-in feito</button>
+        </div>
+      </div>
+
+      <details id="sem-inscricao" class="cartao">
+        <summary>Pessoa sem inscrição</summary>
+        <form id="cadastro">
+          <label for="novo-nome">Nome completo</label>
+          <input id="novo-nome" autocomplete="off" maxlength="120" required>
+          <label for="novo-email">E-mail</label>
+          <input id="novo-email" type="email" autocomplete="off" maxlength="200" required>
+          <button class="principal">Cadastrar e fazer check-in</button>
+        </form>
+      </details>
+
+      <ul id="lista"></ul>
+      <p id="vazio" hidden>Ninguém encontrado com essa busca e esse filtro.</p>
+    </section>
+
+    <p id="aviso" role="status" aria-live="polite"></p>
+  </main>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

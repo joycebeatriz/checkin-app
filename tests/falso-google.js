@@ -1,0 +1,45 @@
+// Executa o Code.gs fora do Google, com serviços simulados e pessoas fictícias.
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const PESSOAS = [
+  ['Ana Fictícia', 'ana@example.com', 'Faculdade Exemplo'],
+  ['Ângela Teste', 'angela@example.com', ''],
+  ['Bruno Modelo', 'bruno@example.com', 'Empresa Exemplo'],
+  ['Ana Fictícia', 'ANA@example.com ', 'Inscrição repetida'],
+];
+
+function criarServidor() {
+  const props = { SENHA: 'senha-de-teste', FORM_ID: 'form', PLANILHA_ID: 'planilha' };
+  const linhas = [['ID', 'Nome', 'E-mail', 'Tipo', 'Horário']];
+  const cache = {};
+  const aba = {
+    appendRow: (linha) => linhas.push(linha.map((v) => v.replace(/^'/, ''))),
+    deleteRow: (numero) => linhas.splice(numero - 1, 1),
+    getDataRange: () => ({ getDisplayValues: () => linhas.map((l) => [...l]) }),
+  };
+  const respostas = PESSOAS.map(([nome, email, detalhe], i) => ({
+    getId: () => `r${i}`,
+    getItemResponses: () => Object.entries({
+      'Nome completo': nome, 'E-mail': email, 'Instituição ou empresa e curso': detalhe,
+    }).map(([titulo, valor]) => ({ getItem: () => ({ getTitle: () => titulo }), getResponse: () => valor })),
+  }));
+  const contexto = vm.createContext({
+    console,
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] || null }) },
+    SpreadsheetApp: { openById: () => ({ getSheets: () => [aba] }), flush() {} },
+    FormApp: { openById: () => ({ getResponses: () => respostas }) },
+    CacheService: { getScriptCache: () => ({ get: (k) => cache[k] || null, put: (k, v) => { cache[k] = v; } }) },
+    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    Utilities: { sleep() {}, getUuid: () => crypto.randomUUID(), formatDate: () => '09:00' },
+    ContentService: {
+      MimeType: { JSON: 'json' },
+      createTextOutput: (texto) => ({ setMimeType: () => texto }),
+    },
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../apps-script/Code.gs'), 'utf8'), contexto);
+  return { linhas, post: (corpo) => contexto.doPost({ postData: { contents: corpo } }) };
+}
+
+module.exports = { criarServidor };
