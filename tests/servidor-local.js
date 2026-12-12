@@ -1,4 +1,4 @@
-// Página com dados fictícios: node tests/servidor-local.js (senha: 123456)
+// Página com dados fictícios: node tests/servidor-local.js (senha: 123456, ou a da variável SENHA)
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
@@ -8,7 +8,7 @@ const TIPOS = {
   '/index.html': 'text/html', '/style.css': 'text/css', '/app.js': 'text/javascript',
   '/img/foguete.webp': 'image/webp', '/img/gdg-goiania.png': 'image/png', '/img/icone.png': 'image/png',
 };
-const servidor = criarServidor();
+const servidor = criarServidor(process.env.SENHA);
 
 http.createServer(async (req, res) => {
   if (req.method === 'POST') {

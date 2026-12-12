@@ -10,8 +10,8 @@ const PESSOAS = [
   ['Ana Fictícia', 'ANA@example.com ', 'Inscrição repetida'],
 ];
 
-function criarServidor() {
-  const props = { SENHA: '123456', FORM_ID: 'form', PLANILHA_ID: 'planilha' };
+function criarServidor(senha = '123456') {
+  const props = { SENHA: senha, FORM_ID: 'form', PLANILHA_ID: 'planilha' };
   const linhas = [['ID', 'Nome', 'E-mail', 'Tipo', 'Horário']];
   const cache = {};
   const aba = {
