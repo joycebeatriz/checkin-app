@@ -123,7 +123,6 @@ function desenhar() {
   $('presentes').textContent = presentes;
   $('faltam').textContent = pessoas.length - presentes;
   $('total').textContent = pessoas.length;
-  $('progresso').value = presentes / (pessoas.length || 1);
   $('lotado').textContent = `A sala chegou ao limite de ${estado.lugares} lugares.`;
   $('lotado').hidden = presentes < estado.lugares;
 
