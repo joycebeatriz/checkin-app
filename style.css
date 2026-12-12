@@ -27,7 +27,7 @@ main { max-width: 960px; margin: 0 auto; padding: 20px 16px 96px; }
 
 header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
 .logo { display: block; width: clamp(120px, 24vw, 170px); height: auto; }
-.foguete { width: clamp(76px, 14vw, 120px); height: auto; flex-shrink: 0; }
+.mascote { width: clamp(76px, 14vw, 120px); height: auto; flex-shrink: 0; }
 h1 { margin: 0; }
 h2, #login h1 { margin: 0 0 16px; font-size: 22px; }
 
@@ -74,7 +74,7 @@ button:disabled { opacity: .6; cursor: wait; }
   overflow: auto;
   text-align: center;
 }
-#login .foguete { width: 130px; margin-bottom: 12px; }
+#login .mascote { width: 130px; margin-bottom: 12px; }
 #login button { width: 100%; min-height: 52px; }
 #senha { font-size: 28px; letter-spacing: .4em; text-align: center; }
 

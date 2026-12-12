@@ -6,7 +6,7 @@ const { criarServidor } = require('./falso-google');
 
 const TIPOS = {
   '/index.html': 'text/html', '/style.css': 'text/css', '/app.js': 'text/javascript',
-  '/img/foguete.webp': 'image/webp', '/img/gdg-goiania.png': 'image/png', '/img/icone.png': 'image/png',
+  '/img/estrela.webp': 'image/webp', '/img/gdg-goiania.png': 'image/png', '/img/icone.png': 'image/png',
 };
 const servidor = criarServidor(process.env.SENHA);
 
