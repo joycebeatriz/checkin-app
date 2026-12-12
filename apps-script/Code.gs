@@ -7,6 +7,7 @@ const CACHE_SEGUNDOS = 21600;
 const CACHE_PRESENCAS_SEGUNDOS = 300;
 const CABECALHO = ['ID', 'Nome', 'E-mail', 'Tipo', 'Horário'];
 const ABA_INSCRITOS = 'Inscritos';
+const MANUAL = 'Sem inscrição';
 const PERGUNTAS = {
   nome: 'Nome completo',
   email: 'E-mail',
@@ -107,15 +108,21 @@ function executar(pedido) {
 
 // Recebe vários check-ins de uma vez: um pedido por toque formaria fila.
 function marcar({ mudancas }) {
-  const desejado = new Map(mudancas.map(({ id, presente }) => [id, presente]));
+  const pedidos = new Map(mudancas.map((mudanca) => [mudanca.id, mudanca]));
   const presencas = lerPresencas();
 
   // De baixo para cima, para apagar uma linha sem deslocar as próximas.
   for (let i = presencas.length - 1; i >= 0; i--) {
-    if (desejado.get(presencas[i].id) === false) abrirAba().deleteRow(i + 2);
+    const { id, tipo, horario } = presencas[i];
+    const pedido = pedidos.get(id);
+    if (!pedido) continue;
+    // Quem foi adicionado na hora só existe nesta linha: ela fica até alguém excluir.
+    const manual = tipo === MANUAL;
+    if (manual ? pedido.excluir : !pedido.presente) abrirAba().deleteRow(i + 2);
+    else if (manual && pedido.presente !== Boolean(horario)) gravarHorario(i + 2, pedido.presente);
   }
-  const presentes = new Set(presencas.map((p) => p.id));
-  gravar(lerInscritos().filter((p) => desejado.get(p.id) && !presentes.has(p.id)), 'Inscrito');
+  const gravados = new Set(presencas.map((p) => p.id));
+  gravar(lerInscritos().filter((p) => pedidos.get(p.id)?.presente && !gravados.has(p.id)), 'Inscrito');
 }
 
 function cadastrar(pedido) {
@@ -123,10 +130,16 @@ function cadastrar(pedido) {
   const email = normalizarEmail(pedido.email).slice(0, 200);
   if (!nome || !/^\S+@\S+\.\S+$/.test(email)) return 'Informe nome e e-mail válidos.';
 
-  if (lerPresencas().some((p) => p.email === email)) return 'Este e-mail já fez check-in.';
+  const presencas = lerPresencas();
+  const linha = presencas.findIndex((p) => p.email === email);
+  if (linha >= 0) {
+    if (presencas[linha].horario) return 'Este e-mail já fez check-in.';
+    gravarHorario(linha + 2, true);
+    return;
+  }
   const inscrito = lerInscritos().find((p) => p.email === email);
   if (inscrito) gravar([inscrito], 'Inscrito');
-  else gravar([{ id: Utilities.getUuid(), nome, email }], 'Sem inscrição');
+  else gravar([{ id: Utilities.getUuid(), nome, email }], MANUAL);
 }
 
 function montarEstado() {
@@ -197,10 +210,17 @@ function lerPresencas() {
 
 function gravar(pessoas, tipo) {
   if (!pessoas.length) return;
-  const horario = Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'HH:mm');
-  const linhas = pessoas.map(({ id, nome, email }) => comoTexto([id, nome, email, tipo, horario]));
+  const linhas = pessoas.map(({ id, nome, email }) => comoTexto([id, nome, email, tipo, agora()]));
   const aba = abrirAba();
   aba.getRange(aba.getLastRow() + 1, 1, linhas.length, CABECALHO.length).setValues(linhas);
+}
+
+function gravarHorario(linha, presente) {
+  abrirAba().getRange(linha, CABECALHO.length).setValue(presente ? comoTexto([agora()])[0] : '');
+}
+
+function agora() {
+  return Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'HH:mm');
 }
 
 // O apóstrofo impede que respostas do formulário virem fórmulas.

@@ -80,13 +80,26 @@ test('cadastro na hora entra na lista e reconhece quem já era inscrito', () => 
   assert.ok(chamar('cadastrar', { nome: 'Caio Novo', email: 'caio@example.com' }).erro);
 });
 
-test('excluir quem foi adicionado na hora não afeta os inscritos', () => {
+test('desfazer mantém na lista quem foi adicionado na hora', () => {
+  const { chamar, linhas } = preparar();
+  const caio = { nome: 'Caio Novo', email: 'caio@example.com' };
+  const { id, detalhe } = chamar('cadastrar', caio).pessoas.find((p) => p.nome === caio.nome);
+  assert.equal(detalhe, 'Sem inscrição'); // A página reconhece os manuais por este texto.
+  const horario = (estado) => estado.pessoas.find((p) => p.id === id).horario;
+  assert.equal(horario(chamar('marcar', { mudancas: [{ id, presente: false }] })), '');
+  assert.equal(horario(chamar('marcar', { mudancas: [{ id, presente: true }] })), '09:00');
+  chamar('marcar', { mudancas: [{ id, presente: false }] });
+  assert.equal(horario(chamar('cadastrar', caio)), '09:00');
+  assert.equal(linhas.length, 2);
+});
+
+test('só exclui quem foi adicionado na hora', () => {
   const { chamar } = preparar();
   const { pessoas } = chamar('cadastrar', { nome: 'Caio Novo', email: 'caio@example.com' });
   const manual = pessoas.find((p) => p.nome === 'Caio Novo');
-  assert.equal(manual.detalhe, 'Sem inscrição'); // A página reconhece os manuais por este texto.
   chamar('marcar', { mudancas: [{ id: 'r0', presente: true }] });
-  const depois = chamar('marcar', { mudancas: [manual.id, 'r0'].map((id) => ({ id, presente: false })) });
+  const mudancas = [manual.id, 'r0'].map((id) => ({ id, presente: false, excluir: true }));
+  const depois = chamar('marcar', { mudancas });
   assert.deepEqual(depois.pessoas.map((p) => p.id), ['r0', 'r1', 'r2']);
 });
 

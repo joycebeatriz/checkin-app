@@ -9,7 +9,7 @@ Criada pelo GDG Goiânia, pode ser adaptada para qualquer evento com inscriçõe
 - Lista os inscritos, com busca por nome (com ou sem acento).
 - Mostra quantas pessoas chegaram, quantas faltam e o total. Os números também filtram a lista.
 - Registra o horário de chegada e permite desfazer.
-- Cadastra na hora quem chegou sem inscrição, com um ícone próprio. Só essas pessoas podem ser excluídas.
+- Cadastra na hora quem chegou sem inscrição, com um ícone próprio e uma lixeira para excluir.
 - Mantém vários aparelhos sincronizados.
 - Baixa um CSV com nome, e-mail e horário dos presentes, para enviar certificados.
 

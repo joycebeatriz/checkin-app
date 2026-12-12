@@ -30,7 +30,10 @@ function criarServidor(senha = '123456') {
   const aba = {
     getParent: () => planilha,
     getLastRow: () => linhas.length,
-    getRange: () => ({ setValues: (valores) => linhas.push(...valores.map(semApostrofo)) }),
+    getRange: (linha, coluna) => ({
+      setValues: (valores) => linhas.push(...valores.map(semApostrofo)),
+      setValue: (valor) => { [linhas[linha - 1][coluna - 1]] = semApostrofo([valor]); },
+    }),
     appendRow: (linha) => linhas.push(semApostrofo(linha)),
     deleteRow: (numero) => linhas.splice(numero - 1, 1),
     getDataRange: () => ({ getDisplayValues: () => linhas.map((l) => [...l]) }),

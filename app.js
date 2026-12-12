@@ -10,7 +10,7 @@ const TITULOS = {
   presentes: 'Já fizeram check-in',
 };
 let filtro = 'todos';
-// Mudanças já mostradas na tela e ainda não salvas: id → horário ('' desfaz).
+// Mudanças já mostradas na tela e ainda não salvas: id → horário ('' desfaz, null exclui).
 const pendentes = new Map();
 let enviando = false;
 let temporizadorAviso;
@@ -62,13 +62,12 @@ async function insistir(tarefa, tentativas = 3) {
   }
 }
 
-// Quem foi adicionado na hora só existe com check-in: sem ele, o servidor apaga a pessoa.
 const ehManual = (pessoa) => pessoa.detalhe === 'Sem inscrição';
 
 function listarPessoas() {
   return estado.pessoas
     .map((p) => (pendentes.has(p.id) ? { ...p, horario: pendentes.get(p.id), salvando: true } : p))
-    .filter((p) => p.horario || !ehManual(p));
+    .filter((p) => p.horario !== null);
 }
 
 function sair() {
@@ -107,7 +106,7 @@ function criarItem(pessoa) {
   const detalhe = document.createElement('small');
   detalhe.textContent = [
     pessoa.horario ? `Chegou às ${pessoa.horario}` : pessoa.detalhe,
-    manual && pessoa.detalhe,
+    manual && pessoa.horario && pessoa.detalhe,
     pessoa.salvando && 'Salvando…',
   ].filter(Boolean).join(' · ');
   const email = document.createElement('small');
@@ -116,12 +115,25 @@ function criarItem(pessoa) {
 
   const botao = document.createElement('button');
   botao.className = pessoa.horario ? 'desfazer' : 'principal';
-  botao.textContent = !pessoa.horario ? 'Check-in' : manual ? 'Excluir' : 'Desfazer';
+  botao.textContent = pessoa.horario ? 'Desfazer' : 'Check-in';
   botao.setAttribute('aria-label', `${botao.textContent}: ${pessoa.nome}`);
   botao.onclick = () => alternar(pessoa);
 
   item.append(selo, texto, botao);
+  if (manual) item.append(criarLixeira(pessoa));
   return item;
+}
+
+function criarLixeira(pessoa) {
+  const botao = document.createElement('button');
+  botao.className = 'lixeira';
+  botao.title = 'Excluir';
+  botao.setAttribute('aria-label', `Excluir: ${pessoa.nome}`);
+  botao.append($('lixeira').content.cloneNode(true));
+  botao.onclick = async () => {
+    if (await confirmar(pessoa, true)) mudar(pessoa, null);
+  };
+  return botao;
 }
 
 function desenhar() {
@@ -177,12 +189,11 @@ async function baixarCsv() {
   }
 }
 
-function confirmarDesfazer(pessoa) {
+function confirmar(pessoa, excluir) {
   const janela = $('desfazer');
-  const manual = ehManual(pessoa);
-  $('titulo-desfazer').textContent = manual ? 'Excluir participante?' : 'Desfazer check-in?';
-  $('confirmar-desfazer').textContent = manual ? 'Excluir' : 'Desfazer check-in';
-  $('confirmar-desfazer').classList.toggle('perigo', manual);
+  $('titulo-desfazer').textContent = excluir ? 'Excluir participante?' : 'Desfazer check-in?';
+  $('confirmar-desfazer').textContent = excluir ? 'Excluir' : 'Desfazer check-in';
+  $('confirmar-desfazer').classList.toggle('perigo', excluir);
   $('nome-desfazer').textContent = pessoa.nome;
   janela.returnValue = '';
   janela.showModal();
@@ -193,11 +204,15 @@ function confirmarDesfazer(pessoa) {
 
 async function alternar(pessoa) {
   const desfazer = Boolean(pessoa.horario);
-  if (desfazer && !(await confirmarDesfazer(pessoa))) return;
+  if (desfazer && !(await confirmar(pessoa, false))) return;
 
   const agora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  pendentes.set(pessoa.id, desfazer ? '' : agora);
   if (!desfazer) $('busca').value = '';
+  mudar(pessoa, desfazer ? '' : agora);
+}
+
+function mudar(pessoa, horario) {
+  pendentes.set(pessoa.id, horario);
   desenhar();
   salvarPendentes();
 }
@@ -208,7 +223,8 @@ async function salvarPendentes() {
   enviando = true;
   while (pendentes.size) {
     const lote = new Map(pendentes);
-    const mudancas = [...lote].map(([id, horario]) => ({ id, presente: Boolean(horario) }));
+    const mudancas = [...lote].map(([id, horario]) =>
+      ({ id, presente: Boolean(horario), excluir: horario === null }));
     try {
       await insistir(() => chamar('marcar', { mudancas }));
     } catch (erro) {

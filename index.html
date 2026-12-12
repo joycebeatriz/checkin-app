@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..900&display=swap">
-  <link rel="stylesheet" href="style.css?v=28">
+  <link rel="stylesheet" href="style.css?v=30">
 </head>
 <body>
   <main>
@@ -75,13 +75,16 @@
       </dialog>
 
       <h2 id="titulo-lista"><span id="nome-filtro"></span> <span id="quantidade"></span></h2>
+      <template id="lixeira">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>
+      </template>
       <ul id="lista"></ul>
       <p id="vazio" hidden>Ninguém encontrado.</p>
     </section>
 
     <p id="aviso" role="status" aria-live="polite"></p>
   </main>
-  <script src="config.js?v=28"></script>
-  <script src="app.js?v=28"></script>
+  <script src="config.js?v=30"></script>
+  <script src="app.js?v=30"></script>
 </body>
 </html>
