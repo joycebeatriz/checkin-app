@@ -76,8 +76,9 @@ function sair() {
   $('login').hidden = false;
 }
 
+// Só letras e números: ignora acentos, inclusive o ~ ou ´ digitado antes da letra.
 const normalizar = (texto) =>
-  texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+  texto.normalize('NFD').replace(/[^\p{L}\p{N}\s]/gu, '').toLowerCase().trim();
 
 function iniciais(nome) {
   const partes = nome.split(/\s+/);
@@ -124,14 +125,15 @@ function desenhar() {
   $('lotado').textContent = `A sala chegou ao limite de ${estado.lugares} lugares.`;
   $('lotado').hidden = presentes < estado.lugares;
 
-  const termos = normalizar($('busca').value).split(/\s+/);
+  // A busca procura em todos, mesmo com um filtro escolhido.
+  const busca = normalizar($('busca').value);
   const visiveis = pessoas.filter((p) => {
-    if (filtro !== 'todos' && Boolean(p.horario) !== (filtro === 'presentes')) return false;
+    if (!busca) return filtro === 'todos' || Boolean(p.horario) === (filtro === 'presentes');
     const nome = normalizar(p.nome);
-    return termos.every((termo) => nome.includes(termo));
+    return busca.split(/\s+/).every((termo) => nome.includes(termo));
   });
   $('lista').replaceChildren(...visiveis.map(criarItem));
-  $('nome-filtro').textContent = TITULOS[filtro];
+  $('nome-filtro').textContent = busca ? 'Resultado da busca' : TITULOS[filtro];
   $('quantidade').textContent = visiveis.length;
   $('vazio').hidden = visiveis.length > 0;
 }
@@ -251,7 +253,10 @@ $('sair').onclick = () => {
   location.reload();
 };
 
-$('busca').oninput = desenhar;
+$('busca').oninput = () => {
+  desenhar();
+  scrollTo(0, 0);
+};
 
 const botoesFiltro = document.querySelectorAll('[data-filtro]');
 botoesFiltro.forEach((botao) => {

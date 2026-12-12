@@ -163,6 +163,9 @@ dialog .principal { margin-top: 20px; }
 @media (max-width: 600px) {
   #desfazer { margin-bottom: 16px; }
 
+  /* Durante a busca os números saem, para o teclado não cobrir os resultados. */
+  #painel:has(#busca:not(:placeholder-shown)) #numeros { display: none; }
+
   /* O e-mail passa por baixo do botão para caber em uma linha. */
   li { display: grid; grid-template-columns: 40px 1fr 92px; gap: 0 12px; }
   li div { display: contents; }
