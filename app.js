@@ -185,7 +185,6 @@ async function alternar(pessoa) {
   pendentes.set(pessoa.id, desfazer ? '' : agora);
   if (!desfazer) $('busca').value = '';
   desenhar();
-  avisar(desfazer ? `Check-in de ${pessoa.nome} desfeito.` : `${pessoa.nome}: presença confirmada!`);
   salvarPendentes();
 }
 
@@ -239,10 +238,8 @@ $('login').onsubmit = (evento) => enviar(evento, async () => {
 });
 
 $('cadastro').onsubmit = (evento) => enviar(evento, async () => {
-  const nome = $('novo-nome').value;
-  await chamar('cadastrar', { nome, email: $('novo-email').value });
+  await chamar('cadastrar', { nome: $('novo-nome').value, email: $('novo-email').value });
   $('sem-inscricao').close();
-  avisar(`${nome}: presença confirmada!`);
 });
 
 $('abrir-cadastro').onclick = () => $('sem-inscricao').showModal();
