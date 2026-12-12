@@ -3,8 +3,7 @@
 
 :root {
   --azul: #1a6ce0;
-  --verde: #12bd62;
-  --amarelo: #ffcf07;
+  --verde: #0b7a3e;
   --vermelho: #b3261e;
   --texto: #1c1c1c;
   --suave: #55595f;
@@ -29,13 +28,7 @@ main { max-width: 720px; margin: 0 auto; padding: 0 16px 96px; }
 h1, h2, p { margin: 0; }
 h1, h2 { font-weight: 900; line-height: 1.15; text-transform: uppercase; }
 
-/* Faixa preta de lado a lado, atrás da marca e dos números. */
-.topo {
-  padding: 12px 0 18px;
-  background: #000;
-  box-shadow: 0 0 0 100vmax #000;
-  clip-path: inset(0 -100vmax);
-}
+.topo { padding: 12px 0 6px; }
 .pilula { display: inline-block; padding: 3px 12px; border-radius: 999px; background: #fff; color: #000; }
 
 header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
@@ -84,10 +77,9 @@ button:disabled { opacity: .6; cursor: wait; }
   color: var(--azul);
 }
 .icone svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#sair { margin-right: -14px; background: transparent; color: #fff; }
+#sair { margin-right: -14px; background: transparent; color: var(--suave); }
 
 /* Login */
-body:has(#login:not([hidden])) { background: #000; }
 #login {
   position: fixed;
   inset: 5px 0 0;
@@ -123,12 +115,12 @@ body:has(#login:not([hidden])) { background: #000; }
   font-weight: 500;
 }
 #numeros .pilula { padding: 3px 10px; }
-#numeros strong { font-size: clamp(26px, 8.4vw, 40px); font-variant-numeric: tabular-nums; font-weight: 900; line-height: 1; }
-#numeros [aria-pressed=true] { outline: 3px solid #fff; outline-offset: 3px; }
+#numeros strong { color: var(--cor); font-size: clamp(26px, 8.4vw, 40px); font-variant-numeric: tabular-nums; font-weight: 900; line-height: 1; }
+#numeros [aria-pressed=true] { outline: 3px solid var(--cor); outline-offset: 2px; }
 #numeros :focus-visible { outline: 3px solid #8ab4f8; outline-offset: 3px; }
-#numeros [data-filtro=presentes] { background: var(--verde); }
-#numeros [data-filtro=faltam] { background: var(--amarelo); }
-#numeros [data-filtro=todos] { background: #2f86ff; }
+#numeros [data-filtro=presentes] { --cor: var(--verde); background: #c4eed0; }
+#numeros [data-filtro=faltam] { --cor: #8a5a00; background: #feefc3; }
+#numeros [data-filtro=todos] { --cor: var(--azul); background: #d2e3fc; }
 #numeros .destaque {
   position: relative;
   flex-direction: column;
@@ -140,7 +132,7 @@ body:has(#login:not([hidden])) { background: #000; }
 #numeros .destaque strong { font-size: clamp(60px, 19vw, 92px); }
 #numeros .mascote { position: absolute; top: 10px; right: 10px; width: clamp(44px, 14vw, 72px); }
 
-#lotado { margin-top: 16px; color: var(--amarelo); font-weight: 700; }
+#lotado { margin-top: 16px; color: var(--vermelho); font-weight: 700; }
 
 /* A busca e os atalhos continuam visíveis ao rolar a lista. */
 .filtros { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; padding: 12px 0; background: var(--fundo); }
@@ -157,7 +149,7 @@ li + li { border-top: 1px solid var(--linha); }
 li div { flex: 1; min-width: 0; line-height: 1.35; }
 li strong { display: block; overflow-wrap: anywhere; }
 small { display: block; color: var(--suave); font-size: 14px; overflow-wrap: anywhere; }
-li.presente small:last-child { color: #0b7a3e; font-weight: 500; }
+li.presente small:last-child { color: var(--verde); font-weight: 500; }
 li button { flex-shrink: 0; width: 98px; padding: 8px; font-size: 15px; }
 
 .selo {
@@ -174,7 +166,7 @@ li button { flex-shrink: 0; width: 98px; padding: 8px; font-size: 15px; }
   text-transform: uppercase;
 }
 li .desfazer { border: 1px solid var(--borda); background: #fff; }
-li.presente .selo { background: var(--verde); color: #000; font-size: 20px; }
+li.presente .selo { background: #c4eed0; color: var(--verde); font-size: 20px; }
 
 /* Janelas e avisos */
 dialog { width: min(400px, calc(100% - 32px)); padding: 24px; border: 0; border-radius: 28px; color: inherit; }
