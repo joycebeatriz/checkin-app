@@ -1,10 +1,10 @@
 // Propriedades do script: FORM_ID (manual), SENHA e PLANILHA_ID (criadas por configurar).
 const LUGARES = 40;
-const CACHE_SEGUNDOS = 300;
 const SESSAO_SEGUNDOS = 21600;
 const MAX_ERROS = 20;
 const BLOQUEIO_SEGUNDOS = 600;
 const CABECALHO = ['ID', 'Nome', 'E-mail', 'Tipo', 'Horário'];
+const ABA_INSCRITOS = 'Inscritos';
 const PERGUNTAS = {
   nome: 'Nome completo',
   email: 'E-mail',
@@ -13,7 +13,7 @@ const PERGUNTAS = {
 
 const propriedades = () => PropertiesService.getScriptProperties();
 
-// Rode uma vez no editor: autoriza o acesso, sorteia a senha e cria a planilha.
+// Rode no editor: prepara a senha e a planilha e importa os inscritos. Pode repetir.
 function configurar() {
   if (!propriedades().getProperty('SENHA')) {
     const sorteio = parseInt(Utilities.getUuid().slice(0, 8), 16) % 1000000;
@@ -24,6 +24,7 @@ function configurar() {
     planilha.getSheets()[0].appendRow(CABECALHO);
     propriedades().setProperty('PLANILHA_ID', planilha.getId());
   }
+  importarInscritos();
   console.log(`Senha da equipe: ${propriedades().getProperty('SENHA')}`);
   console.log(`${lerInscritos().length} inscritos. Planilha: ${abrirAba().getParent().getUrl()}`);
 }
@@ -120,11 +121,8 @@ function montarEstado() {
   return { versao, lugares: LUGARES, pessoas };
 }
 
-function lerInscritos() {
-  const cache = CacheService.getScriptCache();
-  const salvo = cache.get('inscritos');
-  if (salvo) return JSON.parse(salvo);
-
+// Ler o formulário leva dezenas de segundos; a cópia na planilha evita travar a fila.
+function importarInscritos() {
   const porEmail = new Map();
   FormApp.openById(propriedades().getProperty('FORM_ID')).getResponses().forEach((resposta) => {
     const respostas = {};
@@ -141,9 +139,17 @@ function lerInscritos() {
       detalhe: respostas[PERGUNTAS.detalhe] || '',
     });
   });
-  const inscritos = [...porEmail.values()];
-  cache.put('inscritos', JSON.stringify(inscritos), CACHE_SEGUNDOS);
-  return inscritos;
+  const linhas = [...porEmail.values()]
+    .map(({ id, nome, email, detalhe }) => comoTexto([id, nome, email, detalhe]));
+  const planilha = abrirAba().getParent();
+  const aba = planilha.getSheetByName(ABA_INSCRITOS) || planilha.insertSheet(ABA_INSCRITOS, 1);
+  aba.clearContents();
+  aba.getRange(1, 1, linhas.length, 4).setValues(linhas);
+}
+
+function lerInscritos() {
+  return abrirAba().getParent().getSheetByName(ABA_INSCRITOS).getDataRange().getDisplayValues()
+    .map(([id, nome, email, detalhe]) => ({ id, nome, email, detalhe }));
 }
 
 function lerPresencas() {
@@ -153,8 +159,12 @@ function lerPresencas() {
 
 function gravar({ id, nome, email }, tipo) {
   const horario = Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'HH:mm');
-  // O apóstrofo força texto: impede fórmulas vindas do formulário.
-  abrirAba().appendRow([id, nome, email, tipo, horario].map((valor) => `'${valor}`));
+  abrirAba().appendRow(comoTexto([id, nome, email, tipo, horario]));
+}
+
+// O apóstrofo impede que respostas do formulário virem fórmulas.
+function comoTexto(valores) {
+  return valores.map((valor) => `'${valor}`);
 }
 
 function abrirAba() {

@@ -10,7 +10,7 @@ Use a conta dona do formulário.
 
 1. Em [script.new](https://script.new), cole `apps-script/Code.gs`. Em *Configurações do projeto*, ative a exibição do `appsscript.json` e cole o conteúdo de `apps-script/appsscript.json`.
 2. Em *Configurações do projeto > Propriedades do script*, crie `FORM_ID` com o trecho entre `/d/` e `/edit` no link de edição do formulário.
-3. No editor, execute `configurar` e autorize. O registro mostra a senha de 6 números, sorteada pelo script, o total de inscritos e o link da planilha. Para trocar a senha, edite a propriedade `SENHA`.
+3. No editor, execute `configurar` e autorize. O registro mostra a senha de 6 números, sorteada pelo script, o total de inscritos e o link da planilha. Para trocar a senha, edite a propriedade `SENHA`. Se entrarem inscrições novas, execute `configurar` de novo.
 4. Em *Implantar > Nova implantação > App da Web*, escolha executar como **você** e acesso para **qualquer pessoa**.
 5. Copie a URL terminada em `/exec` para `config.js`.
 

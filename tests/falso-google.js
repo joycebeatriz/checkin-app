@@ -14,8 +14,21 @@ function criarServidor(senha = '123456') {
   const props = { SENHA: senha, FORM_ID: 'form', PLANILHA_ID: 'planilha' };
   const linhas = [['ID', 'Nome', 'E-mail', 'Tipo', 'Horário']];
   const cache = {};
+  let inscritos = [];
+  const planilha = {
+    getSheets: () => [aba],
+    getSheetByName: () => abaInscritos,
+    getUrl: () => 'planilha',
+  };
+  const semApostrofo = (linha) => linha.map((v) => v.replace(/^'/, ''));
+  const abaInscritos = {
+    clearContents: () => { inscritos = []; },
+    getRange: () => ({ setValues: (valores) => { inscritos = valores.map(semApostrofo); } }),
+    getDataRange: () => ({ getDisplayValues: () => inscritos }),
+  };
   const aba = {
-    appendRow: (linha) => linhas.push(linha.map((v) => v.replace(/^'/, ''))),
+    getParent: () => planilha,
+    appendRow: (linha) => linhas.push(semApostrofo(linha)),
     deleteRow: (numero) => linhas.splice(numero - 1, 1),
     getDataRange: () => ({ getDisplayValues: () => linhas.map((l) => [...l]) }),
   };
@@ -26,9 +39,9 @@ function criarServidor(senha = '123456') {
     }).map(([titulo, valor]) => ({ getItem: () => ({ getTitle: () => titulo }), getResponse: () => valor })),
   }));
   const contexto = vm.createContext({
-    console,
+    console: { ...console, log() {} },
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] || null }) },
-    SpreadsheetApp: { openById: () => ({ getSheets: () => [aba] }), flush() {} },
+    SpreadsheetApp: { openById: () => planilha, flush() {} },
     FormApp: { openById: () => ({ getResponses: () => respostas }) },
     CacheService: { getScriptCache: () => ({ get: (k) => cache[k] || null, put: (k, v) => { cache[k] = v; } }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
@@ -39,6 +52,7 @@ function criarServidor(senha = '123456') {
     },
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../apps-script/Code.gs'), 'utf8'), contexto);
+  contexto.configurar();
   return { linhas, post: (corpo) => contexto.doPost({ postData: { contents: corpo } }) };
 }
 
