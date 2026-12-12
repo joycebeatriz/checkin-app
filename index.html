@@ -14,16 +14,10 @@
 <body>
   <div class="faixa" aria-hidden="true"></div>
   <main>
-    <header>
-      <div>
-        <h1><img class="logo" src="img/gdg-goiania.png" alt="Check-in GDG Goiânia" width="380" height="205"></h1>
-        <p>Sábado, 12/12 · 9h às 12h · Hub Goiás</p>
-      </div>
-      <img class="foguete" src="img/foguete.webp" alt="" width="353" height="380">
-    </header>
-
     <form id="login" class="cartao">
-      <h2>Check-in da equipe</h2>
+      <img class="foguete" src="img/foguete.webp" alt="" width="353" height="380">
+      <img class="logo" src="img/gdg-goiania.png" alt="GDG Goiânia" width="380" height="205">
+      <h1>Check-in da equipe</h1>
       <label for="senha">Senha de 6 números</label>
       <input id="senha" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
         title="Digite os 6 números" autocomplete="current-password" required>
@@ -31,6 +25,11 @@
     </form>
 
     <section id="painel" hidden>
+      <header>
+        <h1><img class="logo" src="img/gdg-goiania.png" alt="Check-in GDG Goiânia" width="380" height="205"></h1>
+        <img class="foguete" src="img/foguete.webp" alt="" width="353" height="380">
+      </header>
+
       <dl id="numeros">
         <div class="verde"><dt>Check-in</dt><dd id="presentes">0</dd></div>
         <div class="vermelho"><dt>Faltam</dt><dd id="faltam">0</dd></div>
