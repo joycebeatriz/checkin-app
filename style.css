@@ -5,6 +5,8 @@
   --preto: #111;
   --azul: #b5e0f8;
   --amarelo: #ffd414;
+  --verde: #0b7a3e;
+  --verde-claro: #c9f0d6;
   --cinza: #f2f2f2;
   --suave: #666;
   --linha: #e2e2e2;
@@ -119,7 +121,7 @@ li { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bott
 li div { flex: 1; min-width: 0; line-height: 1.35; }
 li strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
 small { display: block; color: var(--suave); font-size: 13.5px; overflow-wrap: anywhere; }
-li.presente small:last-child { color: var(--preto); font-weight: 500; }
+li.presente small:last-child { color: var(--verde); font-weight: 500; }
 li button { flex-shrink: 0; width: 92px; padding: 8px 4px; font-size: 15px; }
 
 .selo {
@@ -134,7 +136,7 @@ li button { flex-shrink: 0; width: 92px; padding: 8px 4px; font-size: 15px; }
   font-weight: 500;
   text-transform: uppercase;
 }
-li.presente .selo { background: var(--azul); font: 700 20px Arial, sans-serif; }
+li.presente .selo { background: var(--verde-claro); color: var(--verde); font: 700 20px Arial, sans-serif; }
 
 /* Janelas e avisos */
 dialog { width: min(400px, calc(100% - 32px)); padding: 24px; border: 0; border-radius: 28px; color: inherit; }
