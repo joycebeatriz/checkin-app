@@ -29,7 +29,7 @@ body::before {
   inset: 0 0 auto;
   z-index: -1;
   height: 250px;
-  background: linear-gradient(100deg, #cfe0ff, #e2dafc 50%, #fddde6);
+  background: linear-gradient(100deg, #c3d9ff, #dccffd 50%, #ffd3e0);
   mask-image: linear-gradient(#000, transparent);
 }
 
@@ -127,20 +127,23 @@ svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-lin
 #numeros strong {
   display: block;
   margin-top: 2px;
-  color: var(--texto);
+  color: var(--cor);
   font-size: 34px;
   font-variant-numeric: tabular-nums;
   font-weight: 800;
   line-height: 1;
 }
-#numeros [aria-pressed=true] { outline: 2px solid var(--azul); outline-offset: 2px; }
+#numeros [data-filtro=faltam] { --cor: #8a5200; background: #fff0c9; color: #6b4a12; }
+#numeros [data-filtro=todos] { --cor: #1557b8; background: #d9e7ff; color: #33507f; }
+#numeros [aria-pressed=true] { outline: 2px solid var(--cor); outline-offset: 2px; }
 #numeros :focus-visible { outline: 3px solid #8ab4f8; outline-offset: 2px; }
 #numeros .destaque {
   position: relative;
   grid-row: span 2;
   padding: 20px;
-  background: linear-gradient(135deg, #cfe1ff, #ddd5fb 55%, #fbd9e3);
-  color: var(--texto);
+  --cor: #35308f;
+  background: linear-gradient(135deg, #a9c8ff, #c9b8fb 55%, #ffbdd2);
+  color: #2c2a66;
   font-size: 18px;
 }
 #numeros .destaque strong { margin-top: 6px; font-size: clamp(68px, 21vw, 96px); }
@@ -173,12 +176,14 @@ li button { flex-shrink: 0; width: 92px; padding: 8px 4px; font-size: 15px; }
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--azul-claro);
-  color: var(--azul);
   font-size: 14px;
   font-weight: 700;
   text-transform: uppercase;
 }
+.cor-0 { background: #d9e7ff; color: #1557b8; }
+.cor-1 { background: #e6defd; color: #5636b0; }
+.cor-2 { background: #ffdfe8; color: #a12a55; }
+.cor-3 { background: #fff0c9; color: #8a5200; }
 li.presente .selo { background: var(--verde-claro); color: var(--verde); font: 700 20px Arial, sans-serif; }
 
 /* Janelas e avisos */
